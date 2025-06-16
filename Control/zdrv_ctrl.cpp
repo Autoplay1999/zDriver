@@ -152,7 +152,7 @@ bool ZDriverEx::ResumeProcess() noexcept {
 //----------------------------------------------------------------//
 
 bool ZDriverEx::_SendIoctl(uint32_t code, void* input, size_t inputSize, void* output, size_t outputSize) noexcept {
-    assert(mInitCalled && mInitOK);
+    assert(mIsDriverLoaded);
     VMP_BEGIN_MUTATION("aLBHh5m10Hr52CFcxT4W2e3kMyUUp6Y32Bm8WLg84Gwb2bEa8655l5w566g66p47");
 
     ((INPUT_BASE_IOCTL_CALL*)input)->Filter = ZDRV_FILTER_CODE;
@@ -164,8 +164,8 @@ bool ZDriverEx::_SendIoctl(uint32_t code, void* input, size_t inputSize, void* o
     status = ::ZwDeviceIoControlFile(
         mDriverHandle, NULL, NULL, NULL,
         &isb, IOCTL_DISK_UPDATE_PROPERTIES,
-        &input, (ULONG)inputSize,
-        &output, (ULONG)outputSize);
+        input, (ULONG)inputSize,
+        output, (ULONG)outputSize);
 
     if (!NT_SUCCESS(status)) {
         if (status == STATUS_INVALID_DEVICE_REQUEST) {
@@ -226,7 +226,7 @@ bool ZDriverEx::LoadDriver() noexcept {
 
     std::filesystem::path filePath;
     std::wstring tempDir;
-    std::string validDrvBuffer;
+    std::string buffer;
     time_t bootTime{};
 
     if (!util::GetTempDir(tempDir))
@@ -238,8 +238,8 @@ bool ZDriverEx::LoadDriver() noexcept {
     filePath = tempDir;
     filePath /= wsFileName;
 
-    if (util::ReadFileToBuffer(filePath.wstring(), validDrvBuffer)) {
-        bootTime = *(time_t*)validDrvBuffer.data() ^ 0xD1459C873E26A25FULL;
+    if (util::ReadFileToBuffer(filePath.wstring(), buffer)) {
+        bootTime = *(time_t*)buffer.data() ^ 0xD1459C873E26A25FULL;
 
         if (bootTime == util::GetBootTime()) {
             mIsDriverLoaded = true;
@@ -284,8 +284,10 @@ bool ZDriverEx::LoadDriver() noexcept {
     }
 
 	bootTime = util::GetBootTime() ^ 0xD1459C873E26A25FULL;
+    buffer.resize(sizeof(time_t));
+    memcpy(buffer.data(), &bootTime, sizeof(time_t));
 
-	if (!util::WriteFileFromBuffer(filePath.wstring(), validDrvBuffer)) {
+	if (!util::WriteFileFromBuffer(filePath.wstring(), buffer)) {
 		ZDRV_TRACE("Failed to load driver");
 		return false;
 	}

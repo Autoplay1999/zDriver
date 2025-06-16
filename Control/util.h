@@ -16,7 +16,7 @@ namespace util {
     static bool OpenURL(std::wstring_view url) noexcept {
         std::wstring wsOperation = DecodeString("\x91\x90\x9B\x92");
         HINSTANCE hInst = ::ShellExecuteW(NULL, L"open", url.data(), NULL, NULL, SW_SHOWNORMAL);
-        return (int)hInst > 32;
+        return (uintptr_t)hInst > 32;
     }
 
     static bool HVCI_KMCI_ENABLED(bool& enabled) noexcept {
@@ -113,7 +113,11 @@ namespace util {
 
         if (!NT_SUCCESS(status = ::NtQueryFullAttributesFile(&objAttributes, &fileInfo))) {
             ::RtlFreeUnicodeString(&usFileName);
-            ZDRV_TRACE("NtQueryFullAttributesFile failed (%08X)", status);
+
+            if (status != STATUS_OBJECT_NAME_NOT_FOUND) {
+                ZDRV_TRACE("NtQueryFullAttributesFile failed (%08X)", status);
+            }
+
             return false;
         }
 
@@ -185,7 +189,7 @@ namespace util {
 
         buffer.resize(fileInfo.EndOfFile.QuadPart);
 
-        if (!NT_SUCCESS(status = ::NtReadFile(hFile, NULL, NULL, NULL, &ioStatusBlock, &buffer, (ULONG)fileInfo.EndOfFile.QuadPart, NULL, NULL))) {
+        if (!NT_SUCCESS(status = ::NtReadFile(hFile, NULL, NULL, NULL, &ioStatusBlock, buffer.data(), (ULONG)fileInfo.EndOfFile.QuadPart, NULL, NULL))) {
             ::NtClose(hFile);
             ZDRV_TRACE("NtReadFile failed (%08X)", status);
             return false;
