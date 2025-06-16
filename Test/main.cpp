@@ -20,7 +20,7 @@ int main() {
     }
 
     DWORD pid{};
-    while (!(pid = GetProcessIdByName(L"notepad.exe")))
+    while (!(pid = GetProcessIdByName(L"Notepad.exe")))
 		Sleep(1000);
 
     drv->AttachProcess(pid);
@@ -70,7 +70,7 @@ DWORD GetProcessIdByName(const std::wstring& processName) {
 
     if (Process32FirstW(hSnapshot, &pe)) {
         do {
-            if (processName == pe.szExeFile) {
+            if (!_wcsicmp(processName.c_str(), pe.szExeFile)) {
                 processId = pe.th32ProcessID;
                 break;
             }

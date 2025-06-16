@@ -6,6 +6,11 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zDriver", "zDriver\zDriver.vcxproj", "{6BD9445A-BDBE-4540-BA3F-1F2B3D59687F}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Test", "Test\Test.vcxproj", "{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}"
+	ProjectSection(ProjectDependencies) = postProject
+		{4152A621-5790-42CE-9068-BB0E8D703DF0} = {4152A621-5790-42CE-9068-BB0E8D703DF0}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Control", "Control\Control.vcxproj", "{4152A621-5790-42CE-9068-BB0E8D703DF0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,6 +28,10 @@ Global
 		{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}.Debug|x64.Build.0 = Debug|x64
 		{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}.Release|x64.ActiveCfg = Release|x64
 		{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}.Release|x64.Build.0 = Release|x64
+		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Debug|x64.ActiveCfg = Debug|x64
+		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Debug|x64.Build.0 = Debug|x64
+		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Release|x64.ActiveCfg = Release|x64
+		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
