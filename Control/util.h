@@ -1,4 +1,5 @@
 #pragma once
+#pragma auto_inline(off)
 
 namespace util {
     static std::wstring DecodeString(std::string_view buffer) noexcept {

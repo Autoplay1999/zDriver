@@ -2,6 +2,7 @@
 #include "util.h"
 #include "zdrv_ctl_ex.hpp"
 #include <zDriver_sys_bin.h>
+#pragma auto_inline(off)
 
 // KDU
 extern int KDUMain(LPTSTR CommandLine);
@@ -256,7 +257,7 @@ bool ZDriverEx::LoadDriver() noexcept {
 
     if (isKmciEnabled) {
         auto t = ::CreateThread(nullptr, 0, [](void* p) -> DWORD {
-            ::MessageBoxW(nullptr, XSW("Memory Integrity µÑé§ãËéà»ç¹ Off ¨Ò¡¹Ñé¹ Restart ¤ÍÁ"), XSW("System"), MB_OK); return 0;
+            ::MessageBoxW(nullptr, XSW("Memory Integrity ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Off ï¿½Ò¡ï¿½ï¿½ï¿½ Restart ï¿½ï¿½ï¿½"), XSW("System"), MB_OK); return 0;
         }, nullptr, 0, nullptr);
 
         if (::WaitForSingleObject(t, INFINITE) == WAIT_OBJECT_0) {
