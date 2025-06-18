@@ -328,7 +328,7 @@ bool ZDriverEx::Initialize() noexcept {
     VMP_BEGIN_ULTRA("677642STS0InOjYE46UtTR0wE0UtA01VpNxf40RWbutXxUkL0H10oer0563ert6R");
 
     if (mInitCalled)
-        return false;
+        return mInitOK;
 
     mInitCalled = true;
 
