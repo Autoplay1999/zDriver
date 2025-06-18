@@ -304,6 +304,10 @@ NTSTATUS DriverEntry(_In_  struct _DRIVER_OBJECT* DriverObject, _In_  PUNICODE_S
             TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x90\xB9\x05\x00\x00\x00", "xxx????x????xxxxxx");          // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 B9 05 00 00 00 (Win11 23H2 22631.5335)
         }
 
+        if (!TraceMessageHookInst) {
+            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????x????xxxxx");               // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 05 00 00 00 (Win11 24H2 26100.1742)
+        }
+
         if (TraceMessageHookInst) {
             //TraceMessageHookInst += 0xE;
             uintptr_t pfnWppTraceMessagePtr = (uintptr_t)ResolveRelativeAddress((PVOID)TraceMessageHookInst, 3, 7);

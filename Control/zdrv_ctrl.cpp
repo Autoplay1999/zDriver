@@ -1,7 +1,11 @@
 #include "header.h"
 #include "util.h"
 #include "zdrv_ctl_ex.hpp"
+#ifndef _ZDRV_VERBOSE
 #include <zDriver_sys_bin.h>
+#else
+#include <zDriver_verbose_sys_bin.h>
+#endif
 #pragma auto_inline(off)
 
 // KDU
@@ -363,7 +367,7 @@ std::shared_ptr<ZDriver> ZDriver::GetInstance() noexcept {
 }
 
 ZDriverEx::ZDriverEx() : mInitCalled(), mInitOK(), mIsOpenedDriver(), mIsDriverLoaded(), 
-    mIsVerifyDriver(), mProcessID(), mProvider(36), mDriverHandle(),
+    mIsVerifyDriver(), mProcessID(), mProvider(1), mDriverHandle(),
     mLastError(), mLastDrvAPIError(), mLastDrvError() {
 
 }
