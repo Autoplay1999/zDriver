@@ -389,7 +389,7 @@ ZDriverEx::ZDriverEx() : mInitCalled(), mInitOK(), mIsOpenedDriver(), mIsDriverL
 }
 
 static bool SyscallInit() noexcept {
-	VMP_BEGIN_VIRTUALIZATION(__FUNCDNAME__)
+	VMP_BEGIN_VIRTUALIZATION(__FUNCDNAME__);
 	auto hr = Syscall_Init();
 
 	if (FAILED(hr)) {
