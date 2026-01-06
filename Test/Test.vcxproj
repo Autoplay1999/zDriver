@@ -74,18 +74,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\debug;$(BASESDK_DIR)\zlib\lib\x64\debug;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -93,7 +101,6 @@
       <SDLCheck>false</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -107,8 +114,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin;$(SolutionDir)Control\KDU;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>drv64.lib;kdu.lib;Taigei64.lib;zdrvctl_x64_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64.lib;kdu.lib;Taigei64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -125,7 +131,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
       <DiagnosticsFormat>Caret</DiagnosticsFormat>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -133,8 +138,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin;$(SolutionDir)Control\KDU;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>drv64.lib;kdu.lib;Taigei64.lib;zdrvctl_x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64.lib;kdu.lib;Taigei64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
@@ -151,7 +155,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
       <DiagnosticsFormat>Caret</DiagnosticsFormat>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -159,8 +162,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin;$(SolutionDir)Control\KDU;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>drv64_verbose.lib;kdu_verbose.lib;Taigei64_verbose.lib;zdrvctl_x64_verbose.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64_verbose.lib;kdu_verbose.lib;Taigei64_verbose.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
@@ -177,7 +179,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
       <DiagnosticsFormat>Caret</DiagnosticsFormat>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -185,12 +186,16 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin;$(SolutionDir)Control\KDU;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>drv64.lib;kdu.lib;Taigei64.lib;zdrvctl_x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64.lib;kdu.lib;Taigei64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Control\Control.vcxproj">
+      <Project>{4152a621-5790-42ce-9068-bb0e8d703df0}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

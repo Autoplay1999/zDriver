@@ -73,6 +73,7 @@
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <OutDir>$(SolutionDir)bin\</OutDir>
     <TargetName>$(ProjectName)</TargetName>
+    <Inf2CatUseLocalTime>true</Inf2CatUseLocalTime>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <DebuggerFlavor>DbgengKernelDebugger</DebuggerFlavor>
@@ -80,6 +81,7 @@
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <OutDir>$(SolutionDir)bin\</OutDir>
     <TargetName>$(ProjectName)_verbose</TargetName>
+    <Inf2CatUseLocalTime>true</Inf2CatUseLocalTime>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <DebuggerFlavor>DbgengKernelDebugger</DebuggerFlavor>
@@ -87,6 +89,7 @@
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <OutDir>$(SolutionDir)bin\</OutDir>
     <TargetName>$(ProjectName)</TargetName>
+    <Inf2CatUseLocalTime>true</Inf2CatUseLocalTime>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile />
@@ -120,6 +123,9 @@
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <Profile>false</Profile>
     </Link>
+    <DriverSign>
+      <FileDigestAlgorithm>SHA1</FileDigestAlgorithm>
+    </DriverSign>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <ClCompile>
@@ -144,6 +150,9 @@
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <Profile>false</Profile>
     </Link>
+    <DriverSign>
+      <FileDigestAlgorithm>SHA1</FileDigestAlgorithm>
+    </DriverSign>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <ClCompile>
@@ -168,6 +177,9 @@
       <DataExecutionPrevention>true</DataExecutionPrevention>
       <Profile>false</Profile>
     </Link>
+    <DriverSign>
+      <FileDigestAlgorithm>SHA1</FileDigestAlgorithm>
+    </DriverSign>
   </ItemDefinitionGroup>
   <ItemGroup>
     <Inf Include="zDriver.inf" />

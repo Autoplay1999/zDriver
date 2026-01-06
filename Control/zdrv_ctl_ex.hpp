@@ -31,7 +31,7 @@ public:
     virtual bool ResumeProcess() noexcept override;
 
 private:
-    bool mInitCalled, mInitOK, mIsOpenedDriver, mIsDriverLoaded, mIsVerifyDriver;
+    bool mInitCalled, mInitOK, mIsOpenedDriver, mIsDriverLoaded, mIsVerifyDriver, mNeedLoadDriver;
     uint64_t mProcessID, mProvider;
     HANDLE mDriverHandle;
     LARGE_INTEGER mLastError, mLastDrvAPIError;

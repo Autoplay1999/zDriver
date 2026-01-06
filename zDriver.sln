@@ -12,6 +12,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Test", "Test\Test.vcxproj",
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Control", "Control\Control.vcxproj", "{4152A621-5790-42CE-9068-BB0E8D703DF0}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Pack", "Pack\Pack.vcxproj", "{2A115337-17BE-48FF-9209-D3EC121302AF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -48,6 +50,14 @@ Global
 		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Release_VMProtect|x64.Build.0 = Release_VMProtect|x64
 		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Release|x64.ActiveCfg = Release|x64
 		{4152A621-5790-42CE-9068-BB0E8D703DF0}.Release|x64.Build.0 = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Debug|x64.ActiveCfg = Debug|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Debug|x64.Build.0 = Debug|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release_Verbose|x64.ActiveCfg = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release_Verbose|x64.Build.0 = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release_VMProtect|x64.ActiveCfg = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release_VMProtect|x64.Build.0 = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release|x64.ActiveCfg = Release|x64
+		{2A115337-17BE-48FF-9209-D3EC121302AF}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

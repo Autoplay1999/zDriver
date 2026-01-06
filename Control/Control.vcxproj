@@ -75,21 +75,29 @@
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_debug</TargetName>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\debug;$(BASESDK_DIR)\zlib\lib\x64\debug;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64</TargetName>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_verbose</TargetName>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_vmp</TargetName>
+    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -103,7 +111,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);$(SolutionDir)zDriver;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -125,7 +132,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);$(SolutionDir)zDriver;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -147,7 +153,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);$(SolutionDir)zDriver;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -169,7 +174,6 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
-      <AdditionalIncludeDirectories>$(AIOSDK_DIR);$(SolutionDir)zDriver;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
