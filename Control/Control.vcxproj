@@ -75,28 +75,28 @@
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_debug</TargetName>
-    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\phnt;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64</TargetName>
-    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\phnt;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_verbose</TargetName>
-    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\phnt;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_vmp</TargetName>
-    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\phnt;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <IncludePath>$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">

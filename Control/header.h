@@ -21,7 +21,7 @@
 #include <zd_format.hpp>
 #include <VMProtectSDK.h>
 #include <xorstr.hpp>
-#include <KNSoft/Syscall/Syscall.h>
+#include <Syscall.h>
 #include <zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
