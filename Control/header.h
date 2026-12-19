@@ -2,9 +2,6 @@
 
 #define WIN32_LEAN_AND_MEAN             // Exclude rarely-used stuff from Windows headers
 
-//#include <phnt_windows.h>
-//#include <phnt.h>
-
 #include <KNSoft/NDK/NDK.h>
 
 #include <shellapi.h>
@@ -12,11 +9,8 @@
 #include <cstdint>
 #include <cassert>
 #include <memory>
-#include <vector>
 #include <string>
-#include <array>
 #include <filesystem>
-#include <format>
 
 #include <zd_format.hpp>
 #include <VMProtectSDK.h>
