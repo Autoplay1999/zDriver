@@ -13,4 +13,4 @@ public:
 
 } // namespace zd
 
-#define ZD_THROW(msg, ...) throw ::zd::error(::zd::format(msg __VA_OPT__(, ) __VA_ARGS__))
+#define ZD_THROW(...) throw ::zd::error(::zd::format(__VA_ARGS__))
