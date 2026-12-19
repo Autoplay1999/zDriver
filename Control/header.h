@@ -18,11 +18,11 @@
 #include <filesystem>
 #include <format>
 
-#include <std_format_ext.h>
+#include <zd_format.hpp>
 #include <VMProtectSDK.h>
 #include <xorstr.hpp>
 #include <KNSoft/Syscall/Syscall.h>
-#include <data_encoder.h>
+#include <zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
 #   define ZDRV_TRACE(fmt, ...) printf("[ZDriver.Client] " fmt "\n",__VA_ARGS__)

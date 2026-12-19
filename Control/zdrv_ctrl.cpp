@@ -284,10 +284,10 @@ bool ZDriverEx::LoadDriver() noexcept {
 	memcpy(drvMem.data(), RES_ZDRIVER_DATA, RES_ZDRIVER_SIZE);
 	std::string_view key = "\x59\x1C\xDC\xA8\x57\xC1\xFB\x60\xAD\x77\x9F\x3E\x15\x24\xCB\x2B\x27\x3F\xE5\x31\x24\xF6\xC9\x05\x11\x8D\x7E\x9F\xC7\x90\x68\xA0";
 	std::string_view sig = "\x61\x09\x42\xA3";
-	auto decData = DataEncoder::decode(drvMem, key, sig);
+	auto decData = zd::encoder::decode(drvMem, key, sig);
 
 	// '-prv {} -map {:X}'
-	std::wstring wsKDUMapCommand = std::format_(util::DecodeString("\xD3\x90\x8E\x8A\xE0\x85\x83\xE0\xD3\x93\x9F\x90\xE0\x85\xC6\xA8\x83"), mProvider, (uintptr_t)decData->data());
+	std::wstring wsKDUMapCommand = zd::format(util::DecodeString("\xD3\x90\x8E\x8A\xE0\x85\x83\xE0\xD3\x93\x9F\x90\xE0\x85\xC6\xA8\x83"), mProvider, (uintptr_t)decData->data());
 
 	if (!KDUMain(wsKDUMapCommand.data())) {
 		ZDRV_TRACE("Failed to load driver");

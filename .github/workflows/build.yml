@@ -6,14 +6,35 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - uses: microsoft/setup-msbuild@v2
 
-      - name: Build
-        # Control/Pack/Test need $(BASESDK_DIR) (KNSoft, phnt, zlib), not in the repo.
-        run: msbuild zDriver\zDriver.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
+      - name: Build zlib
+        shell: cmd
+        run: |
+          cmake -S external\zlib -B external\zlib\build -A x64 -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON
+          cmake --build external\zlib\build --config Release
+          if not exist deps mkdir deps
+          copy external\zlib\build\Release\libz.lib deps\zlib.lib
+
+      - name: Build KNSoft.Syscall
+        shell: pwsh
+        run: |
+          # The project imports a NuGet package path; point it at the NDK submodule instead.
+          $p = "external\KNSoft.Syscall\Source\KNSoft.Syscall\KNSoft.Syscall.vcxproj"
+          $targets = "..\..\..\KNSoft.NDK\Source\KNSoft.NDK.targets"
+          (Get-Content $p -Raw) -replace [regex]::Escape('..\packages\KNSoft.NDK.1.2.51-beta\build\KNSoft.NDK.targets'), $targets | Set-Content $p
+          msbuild $p /m /p:Configuration=Release /p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $lib = Get-ChildItem -Recurse external\KNSoft.Syscall\Source -Filter KNSoft.Syscall.lib | Select-Object -First 1
+          Copy-Item $lib.FullName deps\
+
+      - name: Build solution
+        run: msbuild zDriver.sln /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
 
       - uses: actions/upload-artifact@v4
         with:
           name: bin
-          path: zDriver/bin/
+          path: bin/

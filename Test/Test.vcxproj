@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -74,26 +74,26 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\debug;$(BASESDK_DIR)\zlib\lib\x64\debug;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(SolutionDir)Control\KDU;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -75,29 +75,29 @@
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_debug</TargetName>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\debug;$(BASESDK_DIR)\zlib\lib\x64\debug;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64</TargetName>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_verbose</TargetName>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
     <TargetName>zdrvctl_x64_vmp</TargetName>
-    <IncludePath>$(BASESDK_DIR)\phnt\include;$(BASESDK_DIR)\nirvana\include;$(BASESDK_DIR)\zlib\include;$(BASESDK_DIR)\vmp\include;$(BASESDK_DIR)\xorstr\include;$(BASESDK_DIR)\neargye\include;$(BASESDK_DIR)\lazy_importer\include;$(BASESDK_DIR)\KNSoft\include;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
-    <LibraryPath>$(BASESDK_DIR)\KNSoft\lib\x64\release;$(BASESDK_DIR)\zlib\lib\x64\release;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(SolutionDir)external\KNSoft.NDK\Source\Include;$(SolutionDir)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(SolutionDir)ZDriver;$(IncludePath)</IncludePath>
+    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -115,7 +115,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -137,7 +137,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
@@ -158,7 +158,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
@@ -180,7 +180,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
