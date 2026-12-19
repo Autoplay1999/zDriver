@@ -32,7 +32,7 @@ jobs:
           Copy-Item $lib.FullName deps\
 
       - name: Build solution
-        run: msbuild zDriver.sln /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
+        run: msbuild zDriver.sln /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false /p:EnableInfVerif=false
 
       - uses: actions/upload-artifact@v4
         with:

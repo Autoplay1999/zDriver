@@ -21,7 +21,12 @@
 #include <zd_format.hpp>
 #include <VMProtectSDK.h>
 #include <xorstr.hpp>
+#pragma push_macro("Add2Ptr")
+#undef Add2Ptr
+// Syscall.h is C: MSVC C++ rejects its PVOID -> PULONG assignment.
+#define Add2Ptr(P, I) ((PULONG)((PUCHAR)(P) + (I)))
 #include <Syscall.h>
+#pragma pop_macro("Add2Ptr")
 #include <zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
