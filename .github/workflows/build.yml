@@ -2,6 +2,17 @@ name: build
 on: [push, pull_request, workflow_dispatch]
 
 jobs:
+  lint:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: clang-format
+        run: |
+          $cf = Get-ChildItem -Recurse "C:\Program Files\Microsoft Visual Studio" -Filter clang-format.exe | Select-Object -First 1
+          $files = git ls-files -- '*.cpp' '*.hpp' '*.h' | Where-Object { $_ -notmatch '^external/' }
+          $bad = $files | Where-Object { & $cf.FullName --style=file --dry-run --Werror $_ 2>&1 }
+          if ($bad) { $bad; exit 1 }
+
   build:
     runs-on: windows-2022
     steps:
@@ -48,7 +59,46 @@ jobs:
       - name: Build Control and Test
         run: msbuild zDriver.sln /t:Test /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
 
+      - name: Build unit tests
+        shell: cmd
+        run: |
+          cmake -S tests\unit -B tests\unit\build -A x64
+          cmake --build tests\unit\build --config Release
+
+      - name: Unit tests
+        run: tests\unit\build\Release\UnitTest.exe
+
+      - name: Smoke tests
+        shell: cmd
+        run: tests\smoke\smoke.cmd bin
+
       - uses: actions/upload-artifact@v4
         with:
           name: bin
           path: bin/
+
+  # Driver load tests need a VM with test signing enabled; hosted runners
+  # cannot load a kernel driver. Wire these to a self-hosted VM runner.
+  integration:
+    needs: build
+    if: ${{ vars.DRIVER_RUNNER == 'true' }}
+    runs-on: [self-hosted, windows, x64, driver-vm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin
+          path: bin/
+
+      - name: Product smoke
+        shell: cmd
+        run: tests\smoke\product_smoke.cmd bin
+
+      - name: Integration
+        shell: cmd
+        run: tests\integration\integration.cmd bin
+
+      - name: E2E
+        shell: cmd
+        run: tests\e2e\e2e.cmd bin
+
