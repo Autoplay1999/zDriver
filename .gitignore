@@ -261,3 +261,6 @@ __pycache__/
 *.pyc
 # CI-built static libs
 deps/
+
+# Downloaded CI artifacts
+_artifact/
