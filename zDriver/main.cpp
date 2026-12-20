@@ -77,14 +77,9 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
     if (inBaseBuffer->Filter != ZDRV_FILTER_CODE)
         return ACPIOriginalDispatch(device, irp);
 
-    // METHOD_BUFFERED: input and output share SystemBuffer, so copy the input
-    // fields out before the output struct is zeroed or written.
-    uint64_t controlCode = inBaseBuffer->ControlCode;
-
-    if (outBufLength)
-        RtlZeroMemory(irp->AssociatedIrp.SystemBuffer, outBufLength);
-
-    switch (controlCode) {
+    // METHOD_BUFFERED: input and output share SystemBuffer, so each case
+    // copies the input fields to locals before zeroing the output struct.
+    switch (inBaseBuffer->ControlCode) {
     case ZDRV_IOCTL_VERIFY: {
         TRACE_BEGIN("ZDRV_IOCTL_VERIFY");
 
@@ -94,11 +89,13 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_VERIFY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        uint64_t userSignature = inUserBuffer->UserSignature;
         auto outUserBuffer = (OUTPUT_VERIFY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         // Rejects accidental callers only: the constant ships in the client
         // binary, so this is not authentication.
-        if (inUserBuffer->UserSignature != ZDRV_VERIFY_CLIENT_SIGNATURE) {
+        if (userSignature != ZDRV_VERIFY_CLIENT_SIGNATURE) {
             outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
             status = STATUS_ACCESS_DENIED;
             bytesIO = sizeof(OUTPUT_VERIFY_IOCTL_CALL);
@@ -119,8 +116,9 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_PROCESS_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_POINTER_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
+        auto outUserBuffer = (OUTPUT_POINTER_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
 
@@ -160,8 +158,9 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_PROCESS_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_POINTER_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
+        auto outUserBuffer = (OUTPUT_POINTER_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
 
@@ -201,11 +200,12 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
         uint64_t size = inUserBuffer->Size;
         uint64_t buffer = inUserBuffer->Buffer;
+        auto outUserBuffer = (OUTPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
         DEBUG("Address  : %p", address);
@@ -250,11 +250,12 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
         uint64_t size = inUserBuffer->Size;
         uint64_t buffer = inUserBuffer->Buffer;
+        auto outUserBuffer = (OUTPUT_READWRITE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
         DEBUG("Address  : %p", address);
@@ -299,11 +300,12 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_PROTECT_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_PROTECT_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
         uint64_t size = inUserBuffer->Size;
         uint64_t newProtection = inUserBuffer->NewProtection;
+        auto outUserBuffer = (OUTPUT_PROTECT_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId     : %p", processId);
         DEBUG("Address       : %p", address);
@@ -362,8 +364,9 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_PROCESS_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
+        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
 
@@ -403,8 +406,9 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_PROCESS_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
+        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
 
@@ -444,12 +448,13 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_ALLOC_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_ALLOC_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
         uint64_t size = inUserBuffer->Size;
         uint64_t protection = inUserBuffer->Protection;
         uint64_t allocationType = inUserBuffer->AllocationType;
+        auto outUserBuffer = (OUTPUT_ALLOC_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
         DEBUG("Address  : %p", address);
@@ -504,11 +509,12 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_FREE_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
         uint64_t size = inUserBuffer->Size;
         uint64_t freeType = inUserBuffer->FreeType;
+        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
         DEBUG("Address  : %p", address);
@@ -559,9 +565,10 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         auto inUserBuffer = (INPUT_QUERY_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
-        auto outUserBuffer = (OUTPUT_QUERY_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         uint64_t processId = inUserBuffer->ProcessId;
         uint64_t address = inUserBuffer->Address;
+        auto outUserBuffer = (OUTPUT_QUERY_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
 
         DEBUG("ProcessId: %p", processId);
         DEBUG("Address  : %p", address);
