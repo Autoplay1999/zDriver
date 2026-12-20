@@ -31,7 +31,8 @@ enum class ZDRV_ERROR {
     KeWriteProcessMemory_Failed,
     KeProtectVirtualMemory_Failed,
     PsGetProcessPeb_Failed,
-    PsGetProcessBase_Failed
+    PsGetProcessBase_Failed,
+    InvalidParameter
 };
 
 //----------------------------------------------------------------//

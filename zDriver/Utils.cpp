@@ -8,11 +8,37 @@ static uintptr_t gNtoskrnlBase, gNtoskrnlSize;
 static ERESOURCE gPsLoadedModuleResource;
 
 NTSTATUS KeReadProcessMemory(PEPROCESS Process, PVOID Address, PVOID BufferAddress, SIZE_T* Size) {
-    return MmCopyVirtualMemory(Process, Address, PsGetCurrentProcess(), BufferAddress, *Size, UserMode, Size);
+    if (!Process || !BufferAddress || !Size || !*Size)
+        return STATUS_INVALID_PARAMETER;
+
+    NTSTATUS status;
+    SIZE_T size = *Size;
+
+    __try {
+        ProbeForWrite(BufferAddress, size, 1);
+        status = MmCopyVirtualMemory(Process, Address, PsGetCurrentProcess(), BufferAddress, size, UserMode, Size);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        status = GetExceptionCode();
+    }
+
+    return status;
 }
 
 NTSTATUS KeWriteProcessMemory(PEPROCESS Process, PVOID Address, PVOID BufferAddress, SIZE_T* Size) {
-    return MmCopyVirtualMemory(PsGetCurrentProcess(), BufferAddress, Process, Address, *Size, UserMode, Size);
+    if (!Process || !BufferAddress || !Size || !*Size)
+        return STATUS_INVALID_PARAMETER;
+
+    NTSTATUS status;
+    SIZE_T size = *Size;
+
+    __try {
+        ProbeForRead(BufferAddress, size, 1);
+        status = MmCopyVirtualMemory(PsGetCurrentProcess(), BufferAddress, Process, Address, size, UserMode, Size);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        status = GetExceptionCode();
+    }
+
+    return status;
 }
 
 uintptr_t FindPatternInKernelSection(PCCH sectionName, uintptr_t modulePtr, BYTE* bMask, PCCH szMask) {
