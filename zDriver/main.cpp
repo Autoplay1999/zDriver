@@ -7,6 +7,23 @@ extern "C" void DispatchHook();
 
 PDRIVER_DISPATCH ACPIOriginalDispatch = 0;
 
+// Bytes MASM emits for the DispatchHook stub: add rsp, 8 / mov rax, imm64 / jmp rax.
+static const BYTE kDispatchHookStub[] = {0x48, 0x83, 0xC4, 0x08, 0x48, 0xB8, 0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xE0};
+static const BYTE kDispatchHookStubMask[] = {1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1}; // imm64 is patched
+static const size_t kDispatchHookImmOffset = 6;
+
+// True when the stub is intact and its imm64 slot still holds the MASM placeholder.
+static bool IsDispatchHookStubIntact() {
+    const BYTE* stub = (const BYTE*)DispatchHook;
+
+    for (size_t i = 0; i < sizeof(kDispatchHookStub); i++) {
+        if (kDispatchHookStubMask[i] && stub[i] != kDispatchHookStub[i])
+            return false;
+    }
+
+    return *(const uintptr_t*)(stub + kDispatchHookImmOffset) == 0xDEADBEEFCAFEBEEF;
+}
+
 // Reject calls that are too short for the structs a case will read or write.
 static bool CheckIoCtlBuffers(ULONG inBufLength, ULONG outBufLength, ULONG inSize, ULONG outSize) {
     return inBufLength >= inSize && outBufLength >= outSize;
@@ -427,9 +444,15 @@ NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STR
     auto status = ObReferenceObjectByName(&DriverObjectName, OBJ_CASE_INSENSITIVE, 0, 0, *IoDriverObjectType, KernelMode, 0, (PVOID*)&ACPIDriverObject);
 
     if (NT_SUCCESS(status) && ACPIDriverObject) {
+        if (!IsDispatchHookStubIntact()) {
+            TRACE("DispatchHook stub is not intact; refusing to patch.");
+            ObfDereferenceObject(ACPIDriverObject);
+            TRACE_END();
+            return STATUS_REVISION_MISMATCH;
+        }
+
         ACPIOriginalDispatch = ACPIDriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL];
         uintptr_t DispatchHookAddr = (uintptr_t)DispatchHook;
-        *(uintptr_t*)(DispatchHookAddr + 0x6) = (uintptr_t)CustomDispatch;
         // uintptr_t TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8D\x45\x4F\x4C\x89\x00\x24\x28\x48\x89\x00\x24\x20", "xxxxxx?xxxx?xx"); // 48 8D 45 4F 4C 89 ?? 24 28 48 89 ?? 24 20
         auto TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\x41\xB9\x05\x00\x00\x00", "xxx????xx????xxxxxx"); // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 41 B9 05 00 00 00
 
@@ -449,14 +472,28 @@ NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STR
             TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????x????xxxxx"); // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 05 00 00 00 (Win11 24H2 26100.1742)
         }
 
+        // Publish in dependency order: the stub first (it is not reachable
+        // until the WPP pointer points at it), then the WPP pointer, then the
+        // dispatch table. Every check happens before the first write.
         if (TraceMessageHookInst) {
-            // TraceMessageHookInst += 0xE;
             uintptr_t pfnWppTraceMessagePtr = (uintptr_t)ResolveRelativeAddress((PVOID)TraceMessageHookInst, 3, 7);
+            uintptr_t acpiStart = (uintptr_t)ACPIDriverObject->DriverStart;
+            uintptr_t acpiEnd = acpiStart + ACPIDriverObject->DriverSize;
+            uintptr_t originalWppTraceMessage = pfnWppTraceMessagePtr ? *(uintptr_t*)pfnWppTraceMessagePtr : 0;
 
-            if (pfnWppTraceMessagePtr) {
-                TRACE("pfnWppTraceMessagePtr: %p", pfnWppTraceMessagePtr);
-                *(uintptr_t*)(pfnWppTraceMessagePtr) = DispatchHookAddr;
+            // The slot must hold a canonical kernel address, not our stub
+            // already, and sit inside the ACPI image: otherwise the pattern
+            // matched something that is not the WPP TraceMessage pointer.
+            if (!pfnWppTraceMessagePtr || pfnWppTraceMessagePtr < acpiStart || pfnWppTraceMessagePtr >= acpiEnd || (originalWppTraceMessage >> 48) != 0xFFFF || originalWppTraceMessage == DispatchHookAddr) {
+                TRACE("WPP TraceMessage pointer rejected: slot %p holds %p", (void*)pfnWppTraceMessagePtr, (void*)originalWppTraceMessage);
+            } else {
+                TRACE("pfnWppTraceMessagePtr: %p -> %p", pfnWppTraceMessagePtr, originalWppTraceMessage);
+                *(uintptr_t*)(DispatchHookAddr + kDispatchHookImmOffset) = (uintptr_t)CustomDispatch;
+                KeMemoryBarrier();
+                *(uintptr_t*)pfnWppTraceMessagePtr = DispatchHookAddr;
+                KeMemoryBarrier();
                 ACPIDriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL] = (PDRIVER_DISPATCH)TraceMessageHookInst;
+                KeMemoryBarrier();
             }
         } else {
             TRACE("Failed to find WPP TraceMessage hook instruction.");
