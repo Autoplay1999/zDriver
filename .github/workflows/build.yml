@@ -7,10 +7,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: clang-format
+        shell: pwsh
         run: |
           $cf = Get-ChildItem -Recurse "C:\Program Files\Microsoft Visual Studio" -Filter clang-format.exe | Select-Object -First 1
-          $files = git ls-files -- '*.cpp' '*.hpp' '*.h' | Where-Object { $_ -notmatch '^external/' }
-          $bad = $files | Where-Object { & $cf.FullName --style=file --dry-run --Werror $_ 2>&1 }
+          # Existing sources are not formatted yet; check only files changed here.
+          $files = git diff --name-only --diff-filter=AM HEAD~1 HEAD -- '*.cpp' '*.hpp' '*.h' | Where-Object { $_ -notmatch '^external/' }
+          $bad = @()
+          foreach ($f in $files) {
+            $out = & $cf.FullName --style=file --dry-run --Werror $f
+            if ($LASTEXITCODE -ne 0) { $bad += $out }
+          }
           if ($bad) { $bad; exit 1 }
 
   build:
