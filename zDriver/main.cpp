@@ -88,7 +88,18 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
             break;
         }
 
+        auto inUserBuffer = (INPUT_VERIFY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         auto outUserBuffer = (OUTPUT_VERIFY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+
+        // Rejects accidental callers only: the constant ships in the client
+        // binary, so this is not authentication.
+        if (inUserBuffer->UserSignature != ZDRV_VERIFY_CLIENT_SIGNATURE) {
+            outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
+            status = STATUS_ACCESS_DENIED;
+            bytesIO = sizeof(OUTPUT_VERIFY_IOCTL_CALL);
+            break;
+        }
+
         outUserBuffer->DrvSignature = ZDRV_VERIFY_DRIVER_SIGNATURE;
         bytesIO = sizeof(OUTPUT_VERIFY_IOCTL_CALL);
         TRACE_END();

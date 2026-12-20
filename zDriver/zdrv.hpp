@@ -19,6 +19,8 @@
 #define ZDRV_IOCTL_GET_PROCESS_BASE CTL_CODE(FILE_DEVICE_UNKNOWN, 0x1108, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
 
 #define ZDRV_FILTER_CODE 0xC16F31A2ED659EFB
+// Bump both signatures whenever the IOCTL structs below change: the driver
+// rejects a client built against a different ABI instead of misreading it.
 #define ZDRV_VERIFY_CLIENT_SIGNATURE 0xD9BDF4632FB7EACE
 #define ZDRV_VERIFY_DRIVER_SIGNATURE 0xAC5D4AF0E31D7BDB
 
