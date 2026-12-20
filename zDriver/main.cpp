@@ -8,13 +8,13 @@ extern "C" void DispatchHook();
 PDRIVER_DISPATCH ACPIOriginalDispatch = 0;
 
 NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
-    PIO_STACK_LOCATION		irpSp;
-    NTSTATUS				status = STATUS_SUCCESS;
-    ULONG					inBufLength, outBufLength, bytesIO{};
-    INPUT_BASE_IOCTL_CALL*  inBaseBuffer;
+    PIO_STACK_LOCATION irpSp;
+    NTSTATUS status = STATUS_SUCCESS;
+    ULONG inBufLength, outBufLength, bytesIO{};
+    INPUT_BASE_IOCTL_CALL* inBaseBuffer;
 
-    irpSp        = IoGetCurrentIrpStackLocation(irp);
-    inBufLength  = irpSp->Parameters.DeviceIoControl.InputBufferLength;
+    irpSp = IoGetCurrentIrpStackLocation(irp);
+    inBufLength = irpSp->Parameters.DeviceIoControl.InputBufferLength;
     outBufLength = irpSp->Parameters.DeviceIoControl.OutputBufferLength;
     inBaseBuffer = (INPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
 
@@ -53,8 +53,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
 
             DEBUG("PsGetProcessPeb: %p", outUserBuffer->Pointer);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -82,8 +81,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
 
             DEBUG("PsGetProcessSectionBaseAddress: %p", outUserBuffer->Pointer);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -116,8 +114,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
             outUserBuffer->rwBytes = rwSize;
             DEBUG("KeReadProcessMemory: %p, rwSize: %p", status, rwSize);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -150,8 +147,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
             outUserBuffer->rwBytes = rwSize;
             DEBUG("KeWriteProcessMemory: %p, rwSize: %p", status, rwSize);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -160,8 +156,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         TRACE_END();
         break;
     }
-    case ZDRV_IOCTL_PROTECT_MEMORY:
-    {
+    case ZDRV_IOCTL_PROTECT_MEMORY: {
         TRACE_BEGIN("ZDRV_IOCTL_PROTECT_MEMORY");
         auto inUserBuffer = (INPUT_PROTECT_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
         auto outUserBuffer = (OUTPUT_PROTECT_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
@@ -187,7 +182,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
             if (!NT_SUCCESS(status)) {
                 outUserBuffer->DrvError = ZDRV_ERROR::KeProtectVirtualMemory_Failed;
             }
-            
+
             outUserBuffer->BaseAddress = (uint64_t)Address;
             outUserBuffer->Size = rwSize;
             outUserBuffer->OldProtection = oldProtection;
@@ -214,15 +209,14 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
 
         if (NT_SUCCESS(status)) {
             status = PsSuspendProcess(targetProcess);
-            
+
             if (!NT_SUCCESS(status)) {
                 outUserBuffer->DrvError = ZDRV_ERROR::PsSuspendProcess_Failed;
             }
 
             DEBUG("PsSuspendProcess: %p", status);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -250,8 +244,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
 
             DEBUG("PsResumeProcess: %p", status);
             ObfDereferenceObject(targetProcess);
-        }
-        else {
+        } else {
             TRACE("PsLookupProcessByProcessId Failed");
             outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
         }
@@ -274,12 +267,12 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
     return status;
 }
 
-NTSTATUS DriverEntry(_In_  struct _DRIVER_OBJECT* DriverObject, _In_  PUNICODE_STRING RegistryPath) {
+NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STRING RegistryPath) {
     TRACE_BEGIN(__FUNCTION__);
-    //RetrieveMmUnloadedDriversData();
-    //ClearPiDDBCacheTable();
-    //UNICODE_STRING iqvw64e = RTL_CONSTANT_STRING(L"iqvw64e.sys");
-    //ClearMmUnloadedDrivers(&iqvw64e, true);
+    // RetrieveMmUnloadedDriversData();
+    // ClearPiDDBCacheTable();
+    // UNICODE_STRING iqvw64e = RTL_CONSTANT_STRING(L"iqvw64e.sys");
+    // ClearMmUnloadedDrivers(&iqvw64e, true);
 
     PDRIVER_OBJECT ACPIDriverObject = nullptr;
     UNICODE_STRING DriverObjectName = RTL_CONSTANT_STRING(L"\\Driver\\ACPI");
@@ -289,27 +282,27 @@ NTSTATUS DriverEntry(_In_  struct _DRIVER_OBJECT* DriverObject, _In_  PUNICODE_S
         ACPIOriginalDispatch = ACPIDriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL];
         uintptr_t DispatchHookAddr = (uintptr_t)DispatchHook;
         *(uintptr_t*)(DispatchHookAddr + 0x6) = (uintptr_t)CustomDispatch;
-        //uintptr_t TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8D\x45\x4F\x4C\x89\x00\x24\x28\x48\x89\x00\x24\x20", "xxxxxx?xxxx?xx"); // 48 8D 45 4F 4C 89 ?? 24 28 48 89 ?? 24 20
-        auto TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\x41\xB9\x05\x00\x00\x00", "xxx????xx????xxxxxx");    // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 41 B9 05 00 00 00
+        // uintptr_t TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8D\x45\x4F\x4C\x89\x00\x24\x28\x48\x89\x00\x24\x20", "xxxxxx?xxxx?xx"); // 48 8D 45 4F 4C 89 ?? 24 28 48 89 ?? 24 20
+        auto TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\x41\xB9\x05\x00\x00\x00", "xxx????xx????xxxxxx"); // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 41 B9 05 00 00 00
 
         if (!TraceMessageHookInst) {
-            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x90\x41\xB9\x05\x00\x00\x00", "xxx????x????xxxxxxx");     // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 41 B9 05 00 00 00
+            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x90\x41\xB9\x05\x00\x00\x00", "xxx????x????xxxxxxx"); // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 41 B9 05 00 00 00
         }
 
         if (!TraceMessageHookInst) {
-            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????xx????xxxxx");          // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? B9 05 00 00 00 (Win11 23H2 22631.5335)
+            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????xx????xxxxx"); // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? B9 05 00 00 00 (Win11 23H2 22631.5335)
         }
 
         if (!TraceMessageHookInst) {
-            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x90\xB9\x05\x00\x00\x00", "xxx????x????xxxxxx");          // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 B9 05 00 00 00 (Win11 23H2 22631.5335)
+            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\x90\xB9\x05\x00\x00\x00", "xxx????x????xxxxxx"); // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 90 B9 05 00 00 00 (Win11 23H2 22631.5335)
         }
 
         if (!TraceMessageHookInst) {
-            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????x????xxxxx");               // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 05 00 00 00 (Win11 24H2 26100.1742)
+            TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xE8\x00\x00\x00\x00\xB9\x05\x00\x00\x00", "xxx????x????xxxxx"); // 48 8B 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? B9 05 00 00 00 (Win11 24H2 26100.1742)
         }
 
         if (TraceMessageHookInst) {
-            //TraceMessageHookInst += 0xE;
+            // TraceMessageHookInst += 0xE;
             uintptr_t pfnWppTraceMessagePtr = (uintptr_t)ResolveRelativeAddress((PVOID)TraceMessageHookInst, 3, 7);
 
             if (pfnWppTraceMessagePtr) {
@@ -322,15 +315,10 @@ NTSTATUS DriverEntry(_In_  struct _DRIVER_OBJECT* DriverObject, _In_  PUNICODE_S
         }
 
         ObfDereferenceObject(ACPIDriverObject);
-    }
-    else {
+    } else {
         TRACE("Failed to reference ACPI driver object.");
     }
 
     TRACE_END();
     return 0;
 }
-
-
-
-

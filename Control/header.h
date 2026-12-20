@@ -1,6 +1,6 @@
 #pragma once
 
-#define WIN32_LEAN_AND_MEAN             // Exclude rarely-used stuff from Windows headers
+#define WIN32_LEAN_AND_MEAN // Exclude rarely-used stuff from Windows headers
 
 #include <KNSoft/NDK/NDK.h>
 
@@ -24,11 +24,11 @@
 #include <zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
-#   define ZDRV_TRACE(fmt, ...) printf("[ZDriver.Client] " fmt "\n",__VA_ARGS__)
-#   define ZDRV_TRACE_FUNC_ENTER(funcName) printf_s("[ZDriver.Client] Entering [%s]\n", funcName)
-#   define ZDRV_TRACE_FUNC_LEAVE(funcName) printf_s("[ZDriver.Client] Leaving [%s]\n", funcName)
+#define ZDRV_TRACE(fmt, ...) printf("[ZDriver.Client] " fmt "\n", __VA_ARGS__)
+#define ZDRV_TRACE_FUNC_ENTER(funcName) printf_s("[ZDriver.Client] Entering [%s]\n", funcName)
+#define ZDRV_TRACE_FUNC_LEAVE(funcName) printf_s("[ZDriver.Client] Leaving [%s]\n", funcName)
 #else
-#   define ZDRV_TRACE(fmt, ...)
-#   define ZDRV_TRACE_FUNC_ENTER(funcName)
-#   define ZDRV_TRACE_FUNC_LEAVE(funcName)
+#define ZDRV_TRACE(fmt, ...)
+#define ZDRV_TRACE_FUNC_ENTER(funcName)
+#define ZDRV_TRACE_FUNC_LEAVE(funcName)
 #endif

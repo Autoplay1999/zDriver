@@ -13,13 +13,13 @@ class ZDriver {
     ZDriver(ZDriver&&) = delete;
     ZDriver& operator=(ZDriver&&) = delete;
 
-public:
+  public:
     ZDriver() = default;
     ~ZDriver() = default;
 
     static std::shared_ptr<ZDriver> GetInstance() noexcept;
 
-public:
+  public:
     virtual bool Initialize() noexcept = 0;
     virtual void AttachProcess(uint64_t processId) noexcept = 0;
     virtual void SetProvider(uint64_t provider) noexcept = 0;

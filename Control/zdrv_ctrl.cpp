@@ -17,140 +17,140 @@ bool SyscallInit() noexcept;
 //----------------------------------------------------------------//
 
 uintptr_t ZDriverEx::GetProcessPEB() noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("UQomHTOMG14iYuv91yId88nSla3jvKCneDa7ccZXgSxB95aU6wjrSYzENc3s4qTN");
-	OUTPUT_POINTER_IOCTL_CALL output{};
-	INPUT_PROCESS_IOCTL_CALL input{ .ProcessId = mProcessID };
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("UQomHTOMG14iYuv91yId88nSla3jvKCneDa7ccZXgSxB95aU6wjrSYzENc3s4qTN");
+    OUTPUT_POINTER_IOCTL_CALL output{};
+    INPUT_PROCESS_IOCTL_CALL input{.ProcessId = mProcessID};
 
-	if (!SendIoctl(ZDRV_IOCTL_GET_PROCESS_PEB, input, output)) {
-		ZDRV_TRACE("Failed to Get Process PEB");
-		return 0;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_GET_PROCESS_PEB, input, output)) {
+        ZDRV_TRACE("Failed to Get Process PEB");
+        return 0;
+    }
 
-	ZDRV_TRACE("GetProcessPEB Success");
-	VMP_END();
-	return output.Pointer;
+    ZDRV_TRACE("GetProcessPEB Success");
+    VMP_END();
+    return output.Pointer;
 }
 
 uintptr_t ZDriverEx::GetProcessBase() noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("WPYt3o5ikRol1nA1mSy7BdZ2VUW99uMCf1eof8JwfKQ9GbjjSKBfSvr74s8u29FZ");
-	OUTPUT_POINTER_IOCTL_CALL output{};
-	INPUT_PROCESS_IOCTL_CALL input{ .ProcessId = mProcessID };
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("WPYt3o5ikRol1nA1mSy7BdZ2VUW99uMCf1eof8JwfKQ9GbjjSKBfSvr74s8u29FZ");
+    OUTPUT_POINTER_IOCTL_CALL output{};
+    INPUT_PROCESS_IOCTL_CALL input{.ProcessId = mProcessID};
 
-	if (!SendIoctl(ZDRV_IOCTL_GET_PROCESS_BASE, input, output)) {
-		ZDRV_TRACE("Failed to Get Process Base");
-		return 0;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_GET_PROCESS_BASE, input, output)) {
+        ZDRV_TRACE("Failed to Get Process Base");
+        return 0;
+    }
 
-	ZDRV_TRACE("GetProcessBase Success");
-	VMP_END();
-	return output.Pointer;
+    ZDRV_TRACE("GetProcessBase Success");
+    VMP_END();
+    return output.Pointer;
 }
 
 bool ZDriverEx::ReadProcessMemory(uint64_t address, void* buffer, size_t size) noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("aEGo0iDWdC3Xf1uecwdNfAnJtZCMsigeFYGaz1PcfWVWyPOy93yhbJf9tH2OqEyG");
-	OUTPUT_READWRITE_IOCTL_CALL output{};
-	INPUT_READWRITE_IOCTL_CALL input{};
-	input.ProcessId = mProcessID;
-	input.Address = address;
-	input.Buffer = (uint64_t)buffer;
-	input.Size = size;
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("aEGo0iDWdC3Xf1uecwdNfAnJtZCMsigeFYGaz1PcfWVWyPOy93yhbJf9tH2OqEyG");
+    OUTPUT_READWRITE_IOCTL_CALL output{};
+    INPUT_READWRITE_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+    input.Buffer = (uint64_t)buffer;
+    input.Size = size;
 
-	if (!SendIoctl(ZDRV_IOCTL_READ_MEMORY, input, output)) {
-		ZDRV_TRACE("Failed to Read Process Memory");
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_READ_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Read Process Memory");
+        return false;
+    }
 
-	if (output.rwBytes != size) {
-		ZDRV_TRACE("Failed to Read Process Memory");
-		return false;
-	}
+    if (output.rwBytes != size) {
+        ZDRV_TRACE("Failed to Read Process Memory");
+        return false;
+    }
 
-	ZDRV_TRACE("ReadProcessMemory Success");
-	VMP_END();
-	return true;
+    ZDRV_TRACE("ReadProcessMemory Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::WriteProcessMemory(uint64_t address, void* buffer, size_t size) noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("44JHWrbK233n3AuHr9dKqlfj9MXKfHWVOwQymNPVurkBBMgViW4jVyYKkfHKgfzD");
-	OUTPUT_READWRITE_IOCTL_CALL output{};
-	INPUT_READWRITE_IOCTL_CALL input{};
-	input.ProcessId = mProcessID;
-	input.Address = address;
-	input.Buffer = (uint64_t)buffer;
-	input.Size = size;
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("44JHWrbK233n3AuHr9dKqlfj9MXKfHWVOwQymNPVurkBBMgViW4jVyYKkfHKgfzD");
+    OUTPUT_READWRITE_IOCTL_CALL output{};
+    INPUT_READWRITE_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+    input.Buffer = (uint64_t)buffer;
+    input.Size = size;
 
-	if (!SendIoctl(ZDRV_IOCTL_WRITE_MEMORY, input, output)) {
-		ZDRV_TRACE("Failed to Write Process Memory");
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_WRITE_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Write Process Memory");
+        return false;
+    }
 
-	if (output.rwBytes != size) {
-		ZDRV_TRACE("Failed to Write Process Memory");
-		return false;
-	}
+    if (output.rwBytes != size) {
+        ZDRV_TRACE("Failed to Write Process Memory");
+        return false;
+    }
 
-	ZDRV_TRACE("WriteProcessMemory Success");
-	VMP_END();
-	return true;
+    ZDRV_TRACE("WriteProcessMemory Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::ProtectVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t& oldProtection) noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("mTbXsoJ5iPu3RhqVhRauVYZm0zmOgJlJXVE5psdQPeBTvVsEWFlR2wVFRKO7IiO8");
-	OUTPUT_PROTECT_MEMORY_IOCTL_CALL output{};
-	INPUT_PROTECT_MEMORY_IOCTL_CALL input{};
-	input.ProcessId = mProcessID;
-	input.Address = address;
-	input.Size = size;
-	input.NewProtection = protection;
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("mTbXsoJ5iPu3RhqVhRauVYZm0zmOgJlJXVE5psdQPeBTvVsEWFlR2wVFRKO7IiO8");
+    OUTPUT_PROTECT_MEMORY_IOCTL_CALL output{};
+    INPUT_PROTECT_MEMORY_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+    input.Size = size;
+    input.NewProtection = protection;
 
-	if (!SendIoctl(ZDRV_IOCTL_PROTECT_MEMORY, input, output)) {
-		ZDRV_TRACE("Failed to Protect Virtual Memory");
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_PROTECT_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Protect Virtual Memory");
+        return false;
+    }
 
-	address = output.BaseAddress;
-	size = output.Size;
-	oldProtection = output.OldProtection;
-	ZDRV_TRACE("ProtectVirtualMemory Success");
-	VMP_END();
-	return true;
+    address = output.BaseAddress;
+    size = output.Size;
+    oldProtection = output.OldProtection;
+    ZDRV_TRACE("ProtectVirtualMemory Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::SuspendProcess() noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("ZlT730KL5Sb3VdYicklfj5Td5TZTkR19eYz7laHRgbgp6UUwhDH19oqAKusbdK7J");
-	OUTPUT_BASE_IOCTL_CALL output{};
-	INPUT_PROCESS_IOCTL_CALL input{ .ProcessId = mProcessID };
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("ZlT730KL5Sb3VdYicklfj5Td5TZTkR19eYz7laHRgbgp6UUwhDH19oqAKusbdK7J");
+    OUTPUT_BASE_IOCTL_CALL output{};
+    INPUT_PROCESS_IOCTL_CALL input{.ProcessId = mProcessID};
 
-	if (!SendIoctl(ZDRV_IOCTL_SUSPEND_PROCESS, input, output)) {
-		ZDRV_TRACE("Failed to Suspend Process");
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_SUSPEND_PROCESS, input, output)) {
+        ZDRV_TRACE("Failed to Suspend Process");
+        return false;
+    }
 
-	ZDRV_TRACE("SuspendProcess Success");
-	VMP_END();
-	return true;
+    ZDRV_TRACE("SuspendProcess Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::ResumeProcess() noexcept {
-	assert(mInitCalled && mInitOK && mProcessID);
-	VMP_BEGIN_MUTATION("zL8yZAmvPpqCm1lPKmbc0tebhEgKibAqTvMeslljGs6pIMBy1fqFIa8gy7N243hj");
-	OUTPUT_BASE_IOCTL_CALL output{};
-	INPUT_PROCESS_IOCTL_CALL input{ .ProcessId = mProcessID };
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("zL8yZAmvPpqCm1lPKmbc0tebhEgKibAqTvMeslljGs6pIMBy1fqFIa8gy7N243hj");
+    OUTPUT_BASE_IOCTL_CALL output{};
+    INPUT_PROCESS_IOCTL_CALL input{.ProcessId = mProcessID};
 
-	if (!SendIoctl(ZDRV_IOCTL_RESUME_PROCESS, input, output)) {
-		ZDRV_TRACE("Failed to Resume Process");
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_RESUME_PROCESS, input, output)) {
+        ZDRV_TRACE("Failed to Resume Process");
+        return false;
+    }
 
-	ZDRV_TRACE("ResumeProcess Success");
-	VMP_END();
-	return true;
+    ZDRV_TRACE("ResumeProcess Success");
+    VMP_END();
+    return true;
 }
 
 //----------------------------------------------------------------//
@@ -158,79 +158,79 @@ bool ZDriverEx::ResumeProcess() noexcept {
 //----------------------------------------------------------------//
 
 bool ZDriverEx::_SendIoctl(uint32_t code, void* input, size_t inputSize, void* output, size_t outputSize) noexcept {
-	//assert(mIsDriverLoaded);
-	VMP_BEGIN_MUTATION("aLBHh5m10Hr52CFcxT4W2e3kMyUUp6Y32Bm8WLg84Gwb2bEa8655l5w566g66p47");
+    // assert(mIsDriverLoaded);
+    VMP_BEGIN_MUTATION("aLBHh5m10Hr52CFcxT4W2e3kMyUUp6Y32Bm8WLg84Gwb2bEa8655l5w566g66p47");
 
-	((INPUT_BASE_IOCTL_CALL*)input)->Filter = ZDRV_FILTER_CODE;
-	((INPUT_BASE_IOCTL_CALL*)input)->ControlCode = code;
+    ((INPUT_BASE_IOCTL_CALL*)input)->Filter = ZDRV_FILTER_CODE;
+    ((INPUT_BASE_IOCTL_CALL*)input)->ControlCode = code;
 
-	NTSTATUS status;
-	IO_STATUS_BLOCK isb{};
+    NTSTATUS status;
+    IO_STATUS_BLOCK isb{};
 
-	status = /*::ZwDeviceIoControlFile*/ ScDeviceIoControlFile(
-		mDriverHandle, NULL, NULL, NULL,
-		&isb, IOCTL_DISK_UPDATE_PROPERTIES,
-		input, (ULONG)inputSize,
-		output, (ULONG)outputSize);
+    status = /*::ZwDeviceIoControlFile*/ ScDeviceIoControlFile(
+        mDriverHandle, NULL, NULL, NULL,
+        &isb, IOCTL_DISK_UPDATE_PROPERTIES,
+        input, (ULONG)inputSize,
+        output, (ULONG)outputSize);
 
-	if (!NT_SUCCESS(status)) {
-		if (status == STATUS_INVALID_DEVICE_REQUEST) {
-			ZDRV_TRACE("Driver is not loaded");
-			mNeedLoadDriver = true;
-		} else
-			ZDRV_TRACE("SendIOCTL Failed (%08X)", status);
+    if (!NT_SUCCESS(status)) {
+        if (status == STATUS_INVALID_DEVICE_REQUEST) {
+            ZDRV_TRACE("Driver is not loaded");
+            mNeedLoadDriver = true;
+        } else
+            ZDRV_TRACE("SendIOCTL Failed (%08X)", status);
 
-		return false;
-	}
+        return false;
+    }
 
-	if (isb.Information != outputSize) {
-		ZDRV_TRACE("Invalid Output Buffer Size (%p != %p)", (void*)isb.Information, (void*)outputSize);
-		return false;
-	}
+    if (isb.Information != outputSize) {
+        ZDRV_TRACE("Invalid Output Buffer Size (%p != %p)", (void*)isb.Information, (void*)outputSize);
+        return false;
+    }
 
-	mLastDrvAPIError.QuadPart = isb.Status;
-	mLastDrvError = ((OUTPUT_BASE_IOCTL_CALL*)output)->DrvError;
-	VMP_END();
-	return true;
+    mLastDrvAPIError.QuadPart = isb.Status;
+    mLastDrvError = ((OUTPUT_BASE_IOCTL_CALL*)output)->DrvError;
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::OpenDriver() noexcept {
-	assert(!mIsOpenedDriver);
-	VMP_BEGIN_ULTRA("GdkSiLdi3RsJpOKoztwBAfWWzCq1Ywr7NY2ExLc4DZfzAbhbFATDYxcz2nbK0xep");
+    assert(!mIsOpenedDriver);
+    VMP_BEGIN_ULTRA("GdkSiLdi3RsJpOKoztwBAfWWzCq1Ywr7NY2ExLc4DZfzAbhbFATDYxcz2nbK0xep");
 
-	// '\\.\ACPI_ROOT_OBJECT'
-	std::wstring wsDriverName = util::DecodeString("\xA4\xA4\xD2\xA4\xBF\xBD\xB0\xB7\xA1\xAE\xB1\xB1\xAC\xA1\xB1\xBE\xB6\xBB\xBD\xAC");
+    // '\\.\ACPI_ROOT_OBJECT'
+    std::wstring wsDriverName = util::DecodeString("\xA4\xA4\xD2\xA4\xBF\xBD\xB0\xB7\xA1\xAE\xB1\xB1\xAC\xA1\xB1\xBE\xB6\xBB\xBD\xAC");
 
-	if (!util::OpenFile(mDriverHandle, wsDriverName, false)) {
-		return false;
-	}
+    if (!util::OpenFile(mDriverHandle, wsDriverName, false)) {
+        return false;
+    }
 
-	mIsOpenedDriver = true;
-	ZDRV_TRACE("Open Driver Success");
-	VMP_END();
-	return true;
+    mIsOpenedDriver = true;
+    ZDRV_TRACE("Open Driver Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::CloseDriver() noexcept {
-	assert(mIsOpenedDriver);
-	VMP_BEGIN_MUTATION("TxT8mYjOGMPQ9GbIqSaVZYcJG2WQuQJLhluocZryF24IqtCTmuSmTMBFadWlpRDq");
+    assert(mIsOpenedDriver);
+    VMP_BEGIN_MUTATION("TxT8mYjOGMPQ9GbIqSaVZYcJG2WQuQJLhluocZryF24IqtCTmuSmTMBFadWlpRDq");
 
-	if (!NT_SUCCESS(::NtClose(mDriverHandle))) {
-		ZDRV_TRACE("Failed to open driver");
-		return false;
-	}
+    if (!NT_SUCCESS(::NtClose(mDriverHandle))) {
+        ZDRV_TRACE("Failed to open driver");
+        return false;
+    }
 
-	mDriverHandle = nullptr;
-	mIsOpenedDriver = false;
-	ZDRV_TRACE("Close Driver Success");
-	VMP_END();
-	return true;
+    mDriverHandle = nullptr;
+    mIsOpenedDriver = false;
+    ZDRV_TRACE("Close Driver Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::LoadDriver() noexcept {
-	assert(!mIsDriverLoaded);
-	assert(mNeedLoadDriver);
-	VMP_BEGIN_ULTRA("n3tK5jUFp4iOUkZlaJTtR6B5a0rm3UXtilmMgqqgW2RIeKmtOTDbKHLxyaEmWSnT");
+    assert(!mIsDriverLoaded);
+    assert(mNeedLoadDriver);
+    VMP_BEGIN_ULTRA("n3tK5jUFp4iOUkZlaJTtR6B5a0rm3UXtilmMgqqgW2RIeKmtOTDbKHLxyaEmWSnT");
 
 #if 0
 	std::filesystem::path filePath;
@@ -257,42 +257,41 @@ bool ZDriverEx::LoadDriver() noexcept {
 	}
 #endif
 
-	bool isKmciEnabled;
+    bool isKmciEnabled;
 
-	if (!util::HVCI_KMCI_ENABLED(isKmciEnabled)) {
-		ZDRV_TRACE("Failed to check KMCI");
-		return false;
-	}
+    if (!util::HVCI_KMCI_ENABLED(isKmciEnabled)) {
+        ZDRV_TRACE("Failed to check KMCI");
+        return false;
+    }
 
-	if (isKmciEnabled) {
-		auto t = ::CreateThread(nullptr, 0, [](void* p) -> DWORD {
-			::MessageBoxW(nullptr, XSW("Memory Integrity ตั้งเป็น Off จากนั้น Restart คอม"), XSW("System"), MB_OK); return 0;
-		}, nullptr, 0, nullptr);
+    if (isKmciEnabled) {
+        auto t = ::CreateThread(nullptr, 0, [](void* p) -> DWORD {
+			::MessageBoxW(nullptr, XSW("Memory Integrity ตั้งเป็น Off จากนั้น Restart คอม"), XSW("System"), MB_OK); return 0; }, nullptr, 0, nullptr);
 
-		if (::WaitForSingleObject(t, INFINITE) == WAIT_OBJECT_0) {
-			// windowsdefender://coreisolation
-			util::OpenURL(util::DecodeString("\x89\x97\x92\x9C\x91\x89\x8D\x9C\x9B\x9A\x9B\x92\x9C\x9B\x8E\xC6\xD1\xD1\x9D\x91\x8E\x9B\x97\x8D\x91\x94\x9F\x8C\x97\x91\x92"));
-		}
+        if (::WaitForSingleObject(t, INFINITE) == WAIT_OBJECT_0) {
+            // windowsdefender://coreisolation
+            util::OpenURL(util::DecodeString("\x89\x97\x92\x9C\x91\x89\x8D\x9C\x9B\x9A\x9B\x92\x9C\x9B\x8E\xC6\xD1\xD1\x9D\x91\x8E\x9B\x97\x8D\x91\x94\x9F\x8C\x97\x91\x92"));
+        }
 
-		ZDRV_TRACE("KMCI is enabled");
-		return false;
-	}
+        ZDRV_TRACE("KMCI is enabled");
+        return false;
+    }
 
-	std::string drvMem;
-	drvMem.resize(RES_ZDRIVER_SIZE);
-	//auto pDrvMem = (PBYTE)drvMem.data();
-	memcpy(drvMem.data(), RES_ZDRIVER_DATA, RES_ZDRIVER_SIZE);
-	std::string_view key = "\x59\x1C\xDC\xA8\x57\xC1\xFB\x60\xAD\x77\x9F\x3E\x15\x24\xCB\x2B\x27\x3F\xE5\x31\x24\xF6\xC9\x05\x11\x8D\x7E\x9F\xC7\x90\x68\xA0";
-	std::string_view sig = "\x61\x09\x42\xA3";
-	auto decData = zd::encoder::decode(drvMem, key, sig);
+    std::string drvMem;
+    drvMem.resize(RES_ZDRIVER_SIZE);
+    // auto pDrvMem = (PBYTE)drvMem.data();
+    memcpy(drvMem.data(), RES_ZDRIVER_DATA, RES_ZDRIVER_SIZE);
+    std::string_view key = "\x59\x1C\xDC\xA8\x57\xC1\xFB\x60\xAD\x77\x9F\x3E\x15\x24\xCB\x2B\x27\x3F\xE5\x31\x24\xF6\xC9\x05\x11\x8D\x7E\x9F\xC7\x90\x68\xA0";
+    std::string_view sig = "\x61\x09\x42\xA3";
+    auto decData = zd::encoder::decode(drvMem, key, sig);
 
-	// '-prv {} -map {:X}'
-	std::wstring wsKDUMapCommand = zd::format(util::DecodeString("\xD3\x90\x8E\x8A\xE0\x85\x83\xE0\xD3\x93\x9F\x90\xE0\x85\xC6\xA8\x83"), mProvider, (uintptr_t)decData->data());
+    // '-prv {} -map {:X}'
+    std::wstring wsKDUMapCommand = zd::format(util::DecodeString("\xD3\x90\x8E\x8A\xE0\x85\x83\xE0\xD3\x93\x9F\x90\xE0\x85\xC6\xA8\x83"), mProvider, (uintptr_t)decData->data());
 
-	if (!KDUMain(wsKDUMapCommand.data())) {
-		ZDRV_TRACE("Failed to load driver");
-		return false;
-	}
+    if (!KDUMain(wsKDUMapCommand.data())) {
+        ZDRV_TRACE("Failed to load driver");
+        return false;
+    }
 
 #if 0
 	bootTime = util::GetBootTime() ^ 0xD1459C873E26A25FULL;
@@ -305,105 +304,105 @@ bool ZDriverEx::LoadDriver() noexcept {
 	}
 #endif
 
-	mNeedLoadDriver = false;
-	mIsDriverLoaded = true;
-	VMP_END();
-	return true;
+    mNeedLoadDriver = false;
+    mIsDriverLoaded = true;
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::VerifyDriver() noexcept {
-	assert(!mIsVerifyDriver);
-	VMP_BEGIN_ULTRA("tawGQ1aCYRPkuaUhvpD0G5ThOSR9vHeIY9WQHfnjnF8QUGOIjJLe5NTJsX8GfuLa");
-	OUTPUT_VERIFY_IOCTL_CALL ouput{};
-	INPUT_VERIFY_IOCTL_CALL input{ .UserSignature = ZDRV_VERIFY_CLIENT_SIGNATURE };
+    assert(!mIsVerifyDriver);
+    VMP_BEGIN_ULTRA("tawGQ1aCYRPkuaUhvpD0G5ThOSR9vHeIY9WQHfnjnF8QUGOIjJLe5NTJsX8GfuLa");
+    OUTPUT_VERIFY_IOCTL_CALL ouput{};
+    INPUT_VERIFY_IOCTL_CALL input{.UserSignature = ZDRV_VERIFY_CLIENT_SIGNATURE};
 
-	if (!SendIoctl(ZDRV_IOCTL_VERIFY, input, ouput)) {
-		return false;
-	}
+    if (!SendIoctl(ZDRV_IOCTL_VERIFY, input, ouput)) {
+        return false;
+    }
 
-	if (ouput.DrvSignature != ZDRV_VERIFY_DRIVER_SIGNATURE) {
-		ZDRV_TRACE("Invalid Driver Signature (%p)", (void*)ouput.DrvSignature);
-		return false;
-	}
+    if (ouput.DrvSignature != ZDRV_VERIFY_DRIVER_SIGNATURE) {
+        ZDRV_TRACE("Invalid Driver Signature (%p)", (void*)ouput.DrvSignature);
+        return false;
+    }
 
-	mIsVerifyDriver = true;
-	ZDRV_TRACE("Verify Driver Success");
-	VMP_END();
-	return true;
+    mIsVerifyDriver = true;
+    ZDRV_TRACE("Verify Driver Success");
+    VMP_END();
+    return true;
 }
 
 bool ZDriverEx::Initialize() noexcept {
-	assert(!mInitCalled);
-	VMP_BEGIN_ULTRA("677642STS0InOjYE46UtTR0wE0UtA01VpNxf40RWbutXxUkL0H10oer0563ert6R");
+    assert(!mInitCalled);
+    VMP_BEGIN_ULTRA("677642STS0InOjYE46UtTR0wE0UtA01VpNxf40RWbutXxUkL0H10oer0563ert6R");
 
-	if (mInitCalled)
-		return mInitOK;
+    if (mInitCalled)
+        return mInitOK;
 
-	mInitCalled = true;
+    mInitCalled = true;
 
-	if (!SyscallInit())
-		return false;
+    if (!SyscallInit())
+        return false;
 
-	if (!OpenDriver())
-		return false;
+    if (!OpenDriver())
+        return false;
 
-	if (!VerifyDriver()) {
-		if (mNeedLoadDriver) {
-			if (!LoadDriver())
-				return false;
+    if (!VerifyDriver()) {
+        if (mNeedLoadDriver) {
+            if (!LoadDriver())
+                return false;
 
-			if (!VerifyDriver())
-				return false;
-		} else
-			return false;
-	}
+            if (!VerifyDriver())
+                return false;
+        } else
+            return false;
+    }
 
-	mInitOK = true;
-	VMP_END();
-	return true;
+    mInitOK = true;
+    VMP_END();
+    return true;
 }
 
 void ZDriverEx::AttachProcess(uint64_t processId) noexcept {
-	mProcessID = processId;
+    mProcessID = processId;
 }
 
 void ZDriverEx::SetProvider(uint64_t provider) noexcept {
-	mProvider = provider;
+    mProvider = provider;
 }
 
 std::shared_ptr<ZDriver> ZDriver::GetInstance() noexcept {
-	VMP_BEGIN_MUTATION("jWi3zY3IMpgDWnaoC8MBSn1A7gXNhOSRCllj4N8XdQnOAW00I0et6fb9baOKPGQY");
-	static std::shared_ptr<ZDriverEx> instance;
+    VMP_BEGIN_MUTATION("jWi3zY3IMpgDWnaoC8MBSn1A7gXNhOSRCllj4N8XdQnOAW00I0et6fb9baOKPGQY");
+    static std::shared_ptr<ZDriverEx> instance;
 
-	if (!instance && !(instance = std::make_shared<ZDriverEx>())) {
-		return {};
-	}
+    if (!instance && !(instance = std::make_shared<ZDriverEx>())) {
+        return {};
+    }
 
-	VMP_END();
-	return instance;
+    VMP_END();
+    return instance;
 }
 
-ZDriverEx::ZDriverEx() : mInitCalled(), mInitOK(), mIsOpenedDriver(), mIsDriverLoaded(), 
-	mIsVerifyDriver(), mProcessID(), mProvider(1), mDriverHandle(),
-	mLastError(), mLastDrvAPIError(), mLastDrvError(), mNeedLoadDriver() {
+ZDriverEx::ZDriverEx() : mInitCalled(), mInitOK(), mIsOpenedDriver(), mIsDriverLoaded(),
+                         mIsVerifyDriver(), mProcessID(), mProvider(1), mDriverHandle(),
+                         mLastError(), mLastDrvAPIError(), mLastDrvError(), mNeedLoadDriver() {
 }
 
 static bool SyscallInit() noexcept {
-	VMP_BEGIN_VIRTUALIZATION(__FUNCDNAME__);
-	auto hr = Syscall_Init();
+    VMP_BEGIN_VIRTUALIZATION(__FUNCDNAME__);
+    auto hr = Syscall_Init();
 
-	if (FAILED(hr)) {
-		ZDRV_TRACE("Failed to initialize syscall (%08X)", hr);
-		return false;
-	}
+    if (FAILED(hr)) {
+        ZDRV_TRACE("Failed to initialize syscall (%08X)", hr);
+        return false;
+    }
 
-	auto status = Syscall_GetData(&ScDeviceIoControlFile);
+    auto status = Syscall_GetData(&ScDeviceIoControlFile);
 
-	if (NT_ERROR(status)) {
-		ZDRV_TRACE("Failed to get syscall (%08X)", status);
-		return false;
-	}
+    if (NT_ERROR(status)) {
+        ZDRV_TRACE("Failed to get syscall (%08X)", status);
+        return false;
+    }
 
-	VMP_END();
-	return true;
+    VMP_END();
+    return true;
 }

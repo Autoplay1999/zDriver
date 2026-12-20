@@ -9,15 +9,15 @@ class ZDriverEx : public ZDriver {
     bool VerifyDriver() noexcept;
     bool _SendIoctl(uint32_t code, void* input, size_t inputSize, void* output, size_t outputSize) noexcept;
 
-    template<typename IP = INPUT_BASE_IOCTL_CALL, typename OP = OUTPUT_BASE_IOCTL_CALL>
+    template <typename IP = INPUT_BASE_IOCTL_CALL, typename OP = OUTPUT_BASE_IOCTL_CALL>
     bool SendIoctl(uint32_t code, IP& input, OP& output) noexcept {
         return _SendIoctl(code, &input, sizeof(input), &output, sizeof(output));
     }
 
-public:
+  public:
     ZDriverEx();
 
-public:
+  public:
     virtual bool Initialize() noexcept override;
     virtual void AttachProcess(uint64_t processId) noexcept;
     virtual void SetProvider(uint64_t provider) noexcept;
@@ -30,7 +30,7 @@ public:
     virtual bool SuspendProcess() noexcept override;
     virtual bool ResumeProcess() noexcept override;
 
-private:
+  private:
     bool mInitCalled, mInitOK, mIsOpenedDriver, mIsDriverLoaded, mIsVerifyDriver, mNeedLoadDriver;
     uint64_t mProcessID, mProvider;
     HANDLE mDriverHandle;
