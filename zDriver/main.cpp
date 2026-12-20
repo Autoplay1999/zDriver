@@ -45,6 +45,11 @@ static bool CheckProcessId(uint64_t processId) {
     return processId > 4;
 }
 
+// A non-zero address below the user probe boundary.
+static bool IsUserAddress(uint64_t address) {
+    return address && address < (uint64_t)MmUserProbeAddress;
+}
+
 // Only let callers loosen or tighten to well-formed page protections.
 static bool CheckProtection(uint64_t protection) {
     const uint64_t kValid = PAGE_NOACCESS | PAGE_READONLY | PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY;
@@ -426,6 +431,178 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         }
 
         bytesIO = sizeof(OUTPUT_BASE_IOCTL_CALL);
+        TRACE_END();
+        break;
+    }
+    case ZDRV_IOCTL_ALLOC_MEMORY: {
+        TRACE_BEGIN("ZDRV_IOCTL_ALLOC_MEMORY");
+
+        if (!CheckIoCtlBuffers(inBufLength, outBufLength, sizeof(INPUT_ALLOC_MEMORY_IOCTL_CALL), sizeof(OUTPUT_ALLOC_MEMORY_IOCTL_CALL))) {
+            status = STATUS_BUFFER_TOO_SMALL;
+            break;
+        }
+
+        auto inUserBuffer = (INPUT_ALLOC_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        auto outUserBuffer = (OUTPUT_ALLOC_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        uint64_t processId = inUserBuffer->ProcessId;
+        uint64_t address = inUserBuffer->Address;
+        uint64_t size = inUserBuffer->Size;
+        uint64_t protection = inUserBuffer->Protection;
+        uint64_t allocationType = inUserBuffer->AllocationType;
+
+        DEBUG("ProcessId: %p", processId);
+        DEBUG("Address  : %p", address);
+        DEBUG("Size     : %p", size);
+        DEBUG("Protect  : %p", protection);
+        DEBUG("Type     : %p", allocationType);
+
+        // Address is the requested base and may be zero (let the kernel pick);
+        // the size is always bounded.
+        if (!CheckProcessId(processId) || !CheckUserRange(address, size) || !CheckProtection(protection) || (allocationType & ~(uint64_t)(MEM_COMMIT | MEM_RESERVE)) || !(allocationType & (MEM_COMMIT | MEM_RESERVE))) {
+            outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
+            bytesIO = sizeof(OUTPUT_ALLOC_MEMORY_IOCTL_CALL);
+            break;
+        }
+
+        PEPROCESS targetProcess = 0;
+        status = PsLookupProcessByProcessId((HANDLE)processId, &targetProcess);
+
+        if (NT_SUCCESS(status)) {
+            KAPC_STATE apcState;
+            PVOID baseAddress = (PVOID)address;
+            SIZE_T regionSize = (SIZE_T)size;
+
+            KeStackAttachProcess(targetProcess, &apcState);
+            status = ZwAllocateVirtualMemory(ZwCurrentProcess(), &baseAddress, 0, &regionSize, (ULONG)allocationType, (ULONG)protection);
+            KeUnstackDetachProcess(&apcState);
+
+            if (!NT_SUCCESS(status)) {
+                outUserBuffer->DrvError = ZDRV_ERROR::KeAllocVirtualMemory_Failed;
+            } else {
+                outUserBuffer->BaseAddress = (uint64_t)baseAddress;
+                outUserBuffer->Size = regionSize;
+            }
+
+            DEBUG("ZwAllocateVirtualMemory: %p, BaseAddress: %p, Size: %p", status, baseAddress, regionSize);
+            ObfDereferenceObject(targetProcess);
+        } else {
+            TRACE("PsLookupProcessByProcessId Failed");
+            outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
+        }
+
+        bytesIO = sizeof(OUTPUT_ALLOC_MEMORY_IOCTL_CALL);
+        TRACE_END();
+        break;
+    }
+    case ZDRV_IOCTL_FREE_MEMORY: {
+        TRACE_BEGIN("ZDRV_IOCTL_FREE_MEMORY");
+
+        if (!CheckIoCtlBuffers(inBufLength, outBufLength, sizeof(INPUT_FREE_MEMORY_IOCTL_CALL), sizeof(OUTPUT_BASE_IOCTL_CALL))) {
+            status = STATUS_BUFFER_TOO_SMALL;
+            break;
+        }
+
+        auto inUserBuffer = (INPUT_FREE_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        auto outUserBuffer = (OUTPUT_BASE_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        uint64_t processId = inUserBuffer->ProcessId;
+        uint64_t address = inUserBuffer->Address;
+        uint64_t size = inUserBuffer->Size;
+        uint64_t freeType = inUserBuffer->FreeType;
+
+        DEBUG("ProcessId: %p", processId);
+        DEBUG("Address  : %p", address);
+        DEBUG("Size     : %p", size);
+        DEBUG("FreeType : %p", freeType);
+
+        // MEM_RELEASE takes a zero size, so a zero size is legal here; a
+        // non-zero one must be a valid user range.
+        if (!CheckProcessId(processId) || !IsUserAddress(address) || (size && !CheckUserRange(address, size)) || (freeType != MEM_DECOMMIT && freeType != MEM_RELEASE)) {
+            outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
+            bytesIO = sizeof(OUTPUT_BASE_IOCTL_CALL);
+            break;
+        }
+
+        PEPROCESS targetProcess = 0;
+        status = PsLookupProcessByProcessId((HANDLE)processId, &targetProcess);
+
+        if (NT_SUCCESS(status)) {
+            KAPC_STATE apcState;
+            PVOID baseAddress = (PVOID)address;
+            SIZE_T regionSize = (SIZE_T)size;
+
+            KeStackAttachProcess(targetProcess, &apcState);
+            status = ZwFreeVirtualMemory(ZwCurrentProcess(), &baseAddress, &regionSize, (ULONG)freeType);
+            KeUnstackDetachProcess(&apcState);
+
+            if (!NT_SUCCESS(status)) {
+                outUserBuffer->DrvError = ZDRV_ERROR::KeFreeVirtualMemory_Failed;
+            }
+
+            DEBUG("ZwFreeVirtualMemory: %p", status);
+            ObfDereferenceObject(targetProcess);
+        } else {
+            TRACE("PsLookupProcessByProcessId Failed");
+            outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
+        }
+
+        bytesIO = sizeof(OUTPUT_BASE_IOCTL_CALL);
+        TRACE_END();
+        break;
+    }
+    case ZDRV_IOCTL_QUERY_MEMORY: {
+        TRACE_BEGIN("ZDRV_IOCTL_QUERY_MEMORY");
+
+        if (!CheckIoCtlBuffers(inBufLength, outBufLength, sizeof(INPUT_QUERY_MEMORY_IOCTL_CALL), sizeof(OUTPUT_QUERY_MEMORY_IOCTL_CALL))) {
+            status = STATUS_BUFFER_TOO_SMALL;
+            break;
+        }
+
+        auto inUserBuffer = (INPUT_QUERY_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        auto outUserBuffer = (OUTPUT_QUERY_MEMORY_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        uint64_t processId = inUserBuffer->ProcessId;
+        uint64_t address = inUserBuffer->Address;
+
+        DEBUG("ProcessId: %p", processId);
+        DEBUG("Address  : %p", address);
+
+        // Only the region base is needed from a single address.
+        if (!CheckProcessId(processId) || !IsUserAddress(address)) {
+            outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
+            bytesIO = sizeof(OUTPUT_QUERY_MEMORY_IOCTL_CALL);
+            break;
+        }
+
+        PEPROCESS targetProcess = 0;
+        status = PsLookupProcessByProcessId((HANDLE)processId, &targetProcess);
+
+        if (NT_SUCCESS(status)) {
+            KAPC_STATE apcState;
+            MEMORY_BASIC_INFORMATION mbi{};
+
+            KeStackAttachProcess(targetProcess, &apcState);
+            status = ZwQueryVirtualMemory(ZwCurrentProcess(), (PVOID)address, MemoryBasicInformation, &mbi, sizeof(mbi), 0);
+            KeUnstackDetachProcess(&apcState);
+
+            if (!NT_SUCCESS(status)) {
+                outUserBuffer->DrvError = ZDRV_ERROR::KeQueryVirtualMemory_Failed;
+            } else {
+                outUserBuffer->BaseAddress = (uint64_t)mbi.BaseAddress;
+                outUserBuffer->AllocationBase = (uint64_t)mbi.AllocationBase;
+                outUserBuffer->RegionSize = mbi.RegionSize;
+                outUserBuffer->AllocationProtect = mbi.AllocationProtect;
+                outUserBuffer->Protect = mbi.Protect;
+                outUserBuffer->State = mbi.State;
+                outUserBuffer->Type = mbi.Type;
+            }
+
+            DEBUG("ZwQueryVirtualMemory: %p", status);
+            ObfDereferenceObject(targetProcess);
+        } else {
+            TRACE("PsLookupProcessByProcessId Failed");
+            outUserBuffer->DrvError = ZDRV_ERROR::PsLookupProcessByProcessId_Failed;
+        }
+
+        bytesIO = sizeof(OUTPUT_QUERY_MEMORY_IOCTL_CALL);
         TRACE_END();
         break;
     }

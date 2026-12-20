@@ -121,6 +121,75 @@ bool ZDriverEx::ProtectVirtualMemory(uint64_t& address, size_t& size, uint64_t p
     return true;
 }
 
+bool ZDriverEx::AllocVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t allocationType) noexcept {
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("8w2v9w8MPnVFO2QqTYZ3dBkOVr3G5iMSuOk5pBm9HLYtlqNvS5JXwYmVjX4V1nlA");
+    OUTPUT_ALLOC_MEMORY_IOCTL_CALL output{};
+    INPUT_ALLOC_MEMORY_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+    input.Size = size;
+    input.Protection = protection;
+    input.AllocationType = allocationType;
+
+    if (!SendIoctl(ZDRV_IOCTL_ALLOC_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Alloc Virtual Memory");
+        return false;
+    }
+
+    address = output.BaseAddress;
+    size = output.Size;
+    ZDRV_TRACE("AllocVirtualMemory Success");
+    VMP_END();
+    return true;
+}
+
+bool ZDriverEx::FreeVirtualMemory(uint64_t address, size_t size, uint64_t freeType) noexcept {
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("F4pQhO4GkNh1hZLqJdVm9VXk5hkW1z3zYq8uFxvR2vqF8qYc3sYbWvKxT8nQ0rPz");
+    OUTPUT_BASE_IOCTL_CALL output{};
+    INPUT_FREE_MEMORY_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+    input.Size = size;
+    input.FreeType = freeType;
+
+    if (!SendIoctl(ZDRV_IOCTL_FREE_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Free Virtual Memory");
+        return false;
+    }
+
+    ZDRV_TRACE("FreeVirtualMemory Success");
+    VMP_END();
+    return true;
+}
+
+bool ZDriverEx::QueryVirtualMemory(uint64_t address, struct _MEMORY_BASIC_INFORMATION& mbi) noexcept {
+    assert(mInitCalled && mInitOK && mProcessID);
+    VMP_BEGIN_MUTATION("X9c1Wz7JqL2hT0yKmN5sVb8dRg3eP4uA6iF1oZ9nC7tB2xH5jD8kM0lQ4wS6rE");
+    OUTPUT_QUERY_MEMORY_IOCTL_CALL output{};
+    INPUT_QUERY_MEMORY_IOCTL_CALL input{};
+    input.ProcessId = mProcessID;
+    input.Address = address;
+
+    if (!SendIoctl(ZDRV_IOCTL_QUERY_MEMORY, input, output)) {
+        ZDRV_TRACE("Failed to Query Virtual Memory");
+        return false;
+    }
+
+    mbi = {};
+    mbi.BaseAddress = (PVOID)output.BaseAddress;
+    mbi.AllocationBase = (PVOID)output.AllocationBase;
+    mbi.AllocationProtect = (ULONG)output.AllocationProtect;
+    mbi.RegionSize = (SIZE_T)output.RegionSize;
+    mbi.Protect = (ULONG)output.Protect;
+    mbi.State = (ULONG)output.State;
+    mbi.Type = (ULONG)output.Type;
+    ZDRV_TRACE("QueryVirtualMemory Success");
+    VMP_END();
+    return true;
+}
+
 bool ZDriverEx::SuspendProcess() noexcept {
     assert(mInitCalled && mInitOK && mProcessID);
     VMP_BEGIN_MUTATION("ZlT730KL5Sb3VdYicklfj5Td5TZTkR19eYz7laHRgbgp6UUwhDH19oqAKusbdK7J");

@@ -29,6 +29,9 @@ class ZDriver {
     virtual bool ReadProcessMemory(uint64_t address, void* buffer, size_t size) noexcept = 0;
     virtual bool WriteProcessMemory(uint64_t address, void* buffer, size_t size) noexcept = 0;
     virtual bool ProtectVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t& oldProtection) noexcept = 0;
+    virtual bool AllocVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t allocationType) noexcept = 0;
+    virtual bool FreeVirtualMemory(uint64_t address, size_t size, uint64_t freeType) noexcept = 0;
+    virtual bool QueryVirtualMemory(uint64_t address, struct _MEMORY_BASIC_INFORMATION& mbi) noexcept = 0;
     virtual bool SuspendProcess() noexcept = 0;
     virtual bool ResumeProcess() noexcept = 0;
 };

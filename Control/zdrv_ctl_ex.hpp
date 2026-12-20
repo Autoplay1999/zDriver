@@ -27,6 +27,9 @@ class ZDriverEx : public ZDriver {
     virtual bool ReadProcessMemory(uint64_t address, void* buffer, size_t size) noexcept override;
     virtual bool WriteProcessMemory(uint64_t address, void* buffer, size_t size) noexcept override;
     virtual bool ProtectVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t& oldProtection) noexcept override;
+    virtual bool AllocVirtualMemory(uint64_t& address, size_t& size, uint64_t protection, uint64_t allocationType) noexcept override;
+    virtual bool FreeVirtualMemory(uint64_t address, size_t size, uint64_t freeType) noexcept override;
+    virtual bool QueryVirtualMemory(uint64_t address, struct _MEMORY_BASIC_INFORMATION& mbi) noexcept override;
     virtual bool SuspendProcess() noexcept override;
     virtual bool ResumeProcess() noexcept override;
 

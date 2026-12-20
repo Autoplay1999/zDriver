@@ -17,6 +17,9 @@
 #define ZDRV_IOCTL_PROTECT_MEMORY CTL_CODE(FILE_DEVICE_UNKNOWN, 0x1106, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
 #define ZDRV_IOCTL_GET_PROCESS_PEB CTL_CODE(FILE_DEVICE_UNKNOWN, 0x1107, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
 #define ZDRV_IOCTL_GET_PROCESS_BASE CTL_CODE(FILE_DEVICE_UNKNOWN, 0x1108, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
+#define ZDRV_IOCTL_ALLOC_MEMORY CTL_CODE(FILE_DEVICE_UNKNOWN, 0x1109, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
+#define ZDRV_IOCTL_FREE_MEMORY CTL_CODE(FILE_DEVICE_UNKNOWN, 0x110A, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
+#define ZDRV_IOCTL_QUERY_MEMORY CTL_CODE(FILE_DEVICE_UNKNOWN, 0x110B, METHOD_BUFFERED, FILE_SPECIAL_ACCESS)
 
 #define ZDRV_FILTER_CODE 0xC16F31A2ED659EFB
 // Bump both signatures whenever the IOCTL structs below change: the driver
@@ -34,7 +37,10 @@ enum class ZDRV_ERROR {
     KeProtectVirtualMemory_Failed,
     PsGetProcessPeb_Failed,
     PsGetProcessBase_Failed,
-    InvalidParameter
+    InvalidParameter,
+    KeAllocVirtualMemory_Failed,
+    KeFreeVirtualMemory_Failed,
+    KeQueryVirtualMemory_Failed
 };
 
 //----------------------------------------------------------------//
@@ -67,6 +73,20 @@ struct INPUT_PROTECT_MEMORY_IOCTL_CALL : INPUT_MEMORY_IOCTL_CALL {
     uint64_t NewProtection;
 };
 
+struct INPUT_ALLOC_MEMORY_IOCTL_CALL : INPUT_MEMORY_IOCTL_CALL {
+    uint64_t Protection;
+    uint64_t AllocationType;
+};
+
+struct INPUT_FREE_MEMORY_IOCTL_CALL : INPUT_MEMORY_IOCTL_CALL {
+    uint64_t FreeType;
+};
+
+struct INPUT_QUERY_MEMORY_IOCTL_CALL : INPUT_BASE_IOCTL_CALL {
+    uint64_t ProcessId;
+    uint64_t Address;
+};
+
 //----------------------------------------------------------------//
 // OUTPUT
 //----------------------------------------------------------------//
@@ -91,6 +111,21 @@ struct OUTPUT_PROTECT_MEMORY_IOCTL_CALL : OUTPUT_BASE_IOCTL_CALL {
     uint64_t BaseAddress;
     uint64_t Size;
     uint64_t OldProtection;
+};
+
+struct OUTPUT_ALLOC_MEMORY_IOCTL_CALL : OUTPUT_BASE_IOCTL_CALL {
+    uint64_t BaseAddress;
+    uint64_t Size;
+};
+
+struct OUTPUT_QUERY_MEMORY_IOCTL_CALL : OUTPUT_BASE_IOCTL_CALL {
+    uint64_t BaseAddress;
+    uint64_t AllocationBase;
+    uint64_t RegionSize;
+    uint64_t AllocationProtect;
+    uint64_t Protect;
+    uint64_t State;
+    uint64_t Type;
 };
 
 //----------------------------------------------------------------//

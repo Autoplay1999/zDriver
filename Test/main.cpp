@@ -117,6 +117,40 @@ int main() {
     VirtualFreeEx(hTarget, remote, 0, MEM_RELEASE);
     CloseHandle(hTarget);
 
+    // Alloc/Query/Free through the driver only (no handle to the target).
+    uint64_t allocAddr = 0;
+    size_t allocSize = 0x2000;
+    if (!drv->AllocVirtualMemory(allocAddr, allocSize, PAGE_READWRITE, MEM_COMMIT | MEM_RESERVE)) {
+        printf(">>> AllocVirtualMemory failed!\n");
+        system("pause");
+        return 12;
+    }
+
+    printf(">>> Alloc verified (addr=%llx, size=%llx)\n", (unsigned long long)allocAddr, (unsigned long long)allocSize);
+
+    MEMORY_BASIC_INFORMATION mbi{};
+    if (!drv->QueryVirtualMemory(allocAddr, mbi)) {
+        printf(">>> QueryVirtualMemory failed!\n");
+        system("pause");
+        return 13;
+    }
+
+    if (mbi.BaseAddress != (void*)allocAddr || mbi.State != MEM_COMMIT || mbi.Protect != PAGE_READWRITE) {
+        printf(">>> QueryVirtualMemory mismatch (base=%p, state=%lx, prot=%lx)\n", mbi.BaseAddress, mbi.State, mbi.Protect);
+        system("pause");
+        return 14;
+    }
+
+    printf(">>> Query verified (base=%p, size=%llx, state=%lx, prot=%lx)\n", mbi.BaseAddress, (unsigned long long)mbi.RegionSize, mbi.State, mbi.Protect);
+
+    if (!drv->FreeVirtualMemory(allocAddr, 0, MEM_RELEASE)) {
+        printf(">>> FreeVirtualMemory failed!\n");
+        system("pause");
+        return 15;
+    }
+
+    printf(">>> Free verified\n");
+
     system("pause");
     return 0;
 }
