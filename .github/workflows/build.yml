@@ -11,7 +11,8 @@ jobs:
       - name: clang-format
         shell: pwsh
         run: |
-          $cf = Get-ChildItem -Recurse "C:\Program Files\Microsoft Visual Studio" -Filter clang-format.exe | Select-Object -First 1
+          $cf = Get-ChildItem -Recurse "C:\Program Files\Microsoft Visual Studio" -Filter clang-format.exe |
+            Where-Object { $_.FullName -match '\\bin\\' -and $_.FullName -notmatch 'ARM64|\\ARM\\' } | Select-Object -First 1
           # Existing sources are not formatted yet; check only files changed here.
           $files = git diff --name-only --diff-filter=AM HEAD^ HEAD -- '*.cpp' '*.hpp' '*.h' | Where-Object { $_ -notmatch '^external/' }
           $bad = 0
