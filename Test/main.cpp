@@ -1,10 +1,10 @@
-#include <phnt_windows.h>
 #include <phnt.h>
+#include <phnt_windows.h>
 
-#include <windows.h>
-#include <tlhelp32.h>
-#include <string>
 #include <cstring>
+#include <string>
+#include <tlhelp32.h>
+#include <windows.h>
 
 #include "../zDriver/zdrv_ctl.hpp"
 
@@ -15,14 +15,14 @@ int main() {
     auto drv = ZDriver::GetInstance();
 
     if (!drv->Initialize()) {
-		printf(">>> Initialize failed!\n");
+        printf(">>> Initialize failed!\n");
         system("pause");
         return 1;
     }
 
     DWORD pid{};
     while (!(pid = GetProcessIdByName(L"Notepad.exe")))
-		Sleep(1000);
+        Sleep(1000);
 
     drv->AttachProcess(pid);
 
@@ -34,25 +34,25 @@ int main() {
 
     char peHeader[0x1000];
     if (!drv->ReadProcessMemory(processBase, peHeader, 0x1000)) {
-		printf(">>> ReadProcessMemory failed!\n");
+        printf(">>> ReadProcessMemory failed!\n");
         system("pause");
-		return 2;
+        return 2;
     }
 
     printf(">>> PEHeader: %p\n", (void*)*(uintptr_t*)peHeader);
 
     if (!drv->SuspendProcess()) {
-		printf(">>> SuspendProcess failed!\n");
+        printf(">>> SuspendProcess failed!\n");
         system("pause");
-		return 3;
+        return 3;
     }
 
     printf(">>> Suspend!\n");
 
     if (!drv->ResumeProcess()) {
-		printf(">>> ResumeProcess failed!\n");
+        printf(">>> ResumeProcess failed!\n");
         system("pause");
-		return 4;
+        return 4;
     }
 
     printf(">>> Resume!\n");
@@ -118,7 +118,7 @@ int main() {
     CloseHandle(hTarget);
 
     system("pause");
-	return 0;
+    return 0;
 }
 
 DWORD GetProcessIdByName(const std::wstring& processName) {

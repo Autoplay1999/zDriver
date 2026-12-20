@@ -14,12 +14,12 @@ jobs:
           $cf = Get-ChildItem -Recurse "C:\Program Files\Microsoft Visual Studio" -Filter clang-format.exe | Select-Object -First 1
           # Existing sources are not formatted yet; check only files changed here.
           $files = git diff --name-only --diff-filter=AM HEAD^ HEAD -- '*.cpp' '*.hpp' '*.h' | Where-Object { $_ -notmatch '^external/' }
-          $bad = @()
+          $bad = 0
           foreach ($f in $files) {
-            $out = & $cf.FullName --style=file --dry-run --Werror $f
-            if ($LASTEXITCODE -ne 0) { $bad += $out }
+            & $cf.FullName --style=file --dry-run --Werror $f
+            if ($LASTEXITCODE -ne 0) { $bad++ }
           }
-          if ($bad) { $bad; exit 1 }
+          if ($bad) { exit 1 }
 
   build:
     runs-on: windows-2022
