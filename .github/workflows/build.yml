@@ -31,8 +31,22 @@ jobs:
           $lib = Get-ChildItem -Recurse external\KNSoft.Syscall\Source -Filter KNSoft.Syscall.lib | Select-Object -First 1
           Copy-Item $lib.FullName deps\
 
-      - name: Build solution
-        run: msbuild zDriver.sln /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false /p:EnableInfVerif=false
+      # Control embeds the driver image, so the driver is built and packed
+      # into Control\zDriver_res.h before Control and Test build.
+      - name: Build driver
+        run: msbuild zDriver.sln /t:zDriver /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false /p:EnableInfVerif=false
+
+      - name: Build Pack
+        run: msbuild zDriver.sln /t:Pack /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
+
+      - name: Pack driver resources
+        shell: cmd
+        run: |
+          bin\Pack.exe zDriver\bin\zDriver.sys
+          copy /Y zDriver\bin\zDriver_res.h Control\zDriver_res.h
+
+      - name: Build Control and Test
+        run: msbuild zDriver.sln /t:Test /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
 
       - uses: actions/upload-artifact@v4
         with:
