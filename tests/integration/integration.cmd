@@ -15,12 +15,15 @@ if not exist "%BIN%\Test.exe" exit /b 1
 net session >nul 2>&1 || (echo needs admin & exit /b 2)
 
 copy /Y "%SYS%" "%DEST%" >nul || exit /b 1
-sc create %SVC% type= kernel start= demand binPath= "%DEST%" >nul || goto :cleanup
-sc start %SVC% || goto :cleanup
+rem Service load is optional: without test signing it fails, and Test.exe
+rem then loads the driver through KDU.
+sc create %SVC% type= kernel start= demand binPath= "%DEST%" >nul
+sc start %SVC%
 
 rem Test.exe attaches to Notepad.exe; keep one alive for the run.
 start "" notepad.exe
-"%BIN%\Test.exe"
+timeout /t 3 /nobreak >nul
+"%BIN%\Test.exe" < nul
 set RC=%ERRORLEVEL%
 
 taskkill /IM notepad.exe /F >nul 2>&1

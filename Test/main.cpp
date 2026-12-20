@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <tlhelp32.h>
 #include <string>
+#include <cstring>
 
 #include "../zDriver/zdrv_ctl.hpp"
 
@@ -55,6 +56,67 @@ int main() {
     }
 
     printf(">>> Resume!\n");
+
+    // Write/Protect round-trip on a buffer allocated in the target.
+    HANDLE hTarget = OpenProcess(PROCESS_VM_OPERATION, FALSE, pid);
+    if (!hTarget) {
+        printf(">>> OpenProcess failed!\n");
+        system("pause");
+        return 5;
+    }
+
+    void* remote = VirtualAllocEx(hTarget, nullptr, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!remote) {
+        printf(">>> VirtualAllocEx failed!\n");
+        system("pause");
+        return 6;
+    }
+
+    uint8_t pattern[16];
+    for (int i = 0; i < (int)sizeof(pattern); ++i)
+        pattern[i] = (uint8_t)(0xA5 ^ i);
+
+    if (!drv->WriteProcessMemory((uint64_t)remote, pattern, sizeof(pattern))) {
+        printf(">>> WriteProcessMemory failed!\n");
+        system("pause");
+        return 7;
+    }
+
+    uint8_t back[16]{};
+    if (!drv->ReadProcessMemory((uint64_t)remote, back, sizeof(back))) {
+        printf(">>> ReadProcessMemory (verify) failed!\n");
+        system("pause");
+        return 8;
+    }
+
+    if (memcmp(pattern, back, sizeof(pattern)) != 0) {
+        printf(">>> Write/Read mismatch!\n");
+        system("pause");
+        return 9;
+    }
+
+    printf(">>> Write+Read verified\n");
+
+    uint64_t protAddr = (uint64_t)remote;
+    size_t protSize = 0x1000;
+    uint64_t oldProt = 0;
+    if (!drv->ProtectVirtualMemory(protAddr, protSize, PAGE_EXECUTE_READWRITE, oldProt)) {
+        printf(">>> ProtectVirtualMemory failed!\n");
+        system("pause");
+        return 10;
+    }
+
+    if (oldProt != PAGE_READWRITE) {
+        printf(">>> ProtectVirtualMemory oldProtection mismatch: %llx\n", (unsigned long long)oldProt);
+        system("pause");
+        return 11;
+    }
+
+    printf(">>> Protect verified (old=%llx)\n", (unsigned long long)oldProt);
+
+    VirtualFreeEx(hTarget, remote, 0, MEM_RELEASE);
+    CloseHandle(hTarget);
+
     system("pause");
 	return 0;
 }
