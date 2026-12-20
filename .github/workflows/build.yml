@@ -42,8 +42,8 @@ jobs:
       - name: Pack driver resources
         shell: cmd
         run: |
-          bin\Pack.exe zDriver\bin\zDriver.sys
-          copy /Y zDriver\bin\zDriver_res.h Control\zDriver_res.h
+          bin\Pack.exe bin\zDriver.sys
+          copy /Y bin\zDriver_res.h Control\zDriver_res.h
 
       - name: Build Control and Test
         run: msbuild zDriver.sln /t:Test /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
