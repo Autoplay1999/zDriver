@@ -101,13 +101,13 @@ int main() {
     size_t protSize = 0x1000;
     uint64_t oldProt = 0;
     if (!drv->ProtectVirtualMemory(protAddr, protSize, PAGE_EXECUTE_READWRITE, oldProt)) {
-        printf(">>> ProtectVirtualMemory failed!\n");
+        printf(">>> ProtectVirtualMemory failed! (drv error %d)\n", drv->GetLastDrvError());
         system("pause");
         return 10;
     }
 
     if (oldProt != PAGE_READWRITE) {
-        printf(">>> ProtectVirtualMemory oldProtection mismatch: %llx\n", (unsigned long long)oldProt);
+        printf(">>> ProtectVirtualMemory oldProtection mismatch: %llx (drv error %d)\n", (unsigned long long)oldProt, drv->GetLastDrvError());
         system("pause");
         return 11;
     }
@@ -121,7 +121,7 @@ int main() {
     uint64_t allocAddr = 0;
     size_t allocSize = 0x2000;
     if (!drv->AllocVirtualMemory(allocAddr, allocSize, PAGE_READWRITE, MEM_COMMIT | MEM_RESERVE)) {
-        printf(">>> AllocVirtualMemory failed!\n");
+        printf(">>> AllocVirtualMemory failed! (drv error %d)\n", drv->GetLastDrvError());
         system("pause");
         return 12;
     }

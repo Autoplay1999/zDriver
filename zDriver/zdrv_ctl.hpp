@@ -34,6 +34,9 @@ class ZDriver {
     virtual bool QueryVirtualMemory(uint64_t address, struct _MEMORY_BASIC_INFORMATION& mbi) noexcept = 0;
     virtual bool SuspendProcess() noexcept = 0;
     virtual bool ResumeProcess() noexcept = 0;
+
+    // Error from the last IOCTL, for callers that want to tell failures apart.
+    virtual int GetLastDrvError() const noexcept = 0;
 };
 
 #endif

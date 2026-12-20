@@ -33,6 +33,10 @@ class ZDriverEx : public ZDriver {
     virtual bool SuspendProcess() noexcept override;
     virtual bool ResumeProcess() noexcept override;
 
+    virtual int GetLastDrvError() const noexcept override {
+        return (int)mLastDrvError;
+    }
+
   private:
     bool mInitCalled, mInitOK, mIsOpenedDriver, mIsDriverLoaded, mIsVerifyDriver, mNeedLoadDriver;
     uint64_t mProcessID, mProvider;

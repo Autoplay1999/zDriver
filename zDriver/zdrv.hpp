@@ -28,7 +28,7 @@
 #define ZDRV_VERIFY_DRIVER_SIGNATURE 0xAC5D4AF0E31D7BDB
 
 enum class ZDRV_ERROR {
-    Success,
+    Success = 0,
     PsLookupProcessByProcessId_Failed,
     PsSuspendProcess_Failed,
     PsResumeProcess_Failed,
