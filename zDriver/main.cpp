@@ -337,6 +337,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
 
             outUserBuffer->BaseAddress = (uint64_t)Address;
             outUserBuffer->Size = rwSize;
+            outUserBuffer->Status = status;
 
             if (NT_SUCCESS(status))
                 outUserBuffer->OldProtection = oldProtection;

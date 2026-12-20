@@ -107,7 +107,7 @@ int main() {
     }
 
     if (oldProt != PAGE_READWRITE) {
-        printf(">>> ProtectVirtualMemory oldProtection mismatch: %llx (drv error %d)\n", (unsigned long long)oldProt, drv->GetLastDrvError());
+        printf(">>> ProtectVirtualMemory oldProtection mismatch: %llx (drv error %d, status %08llX)\n", (unsigned long long)oldProt, drv->GetLastDrvError(), (unsigned long long)drv->GetLastDrvStatus());
         system("pause");
         return 11;
     }

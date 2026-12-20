@@ -37,6 +37,7 @@ class ZDriver {
 
     // Error from the last IOCTL, for callers that want to tell failures apart.
     virtual int GetLastDrvError() const noexcept = 0;
+    virtual int64_t GetLastDrvStatus() const noexcept = 0;
 };
 
 #endif

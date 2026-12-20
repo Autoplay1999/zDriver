@@ -24,8 +24,8 @@
 #define ZDRV_FILTER_CODE 0xC16F31A2ED659EFB
 // Bump both signatures whenever the IOCTL structs below change: the driver
 // rejects a client built against a different ABI instead of misreading it.
-#define ZDRV_VERIFY_CLIENT_SIGNATURE 0xD9BDF4632FB7EACE
-#define ZDRV_VERIFY_DRIVER_SIGNATURE 0xAC5D4AF0E31D7BDB
+#define ZDRV_VERIFY_CLIENT_SIGNATURE 0xD9BDF4632FB7EACF
+#define ZDRV_VERIFY_DRIVER_SIGNATURE 0xAC5D4AF0E31D7BDC
 
 enum class ZDRV_ERROR {
     Success = 0,
@@ -111,6 +111,7 @@ struct OUTPUT_PROTECT_MEMORY_IOCTL_CALL : OUTPUT_BASE_IOCTL_CALL {
     uint64_t BaseAddress;
     uint64_t Size;
     uint64_t OldProtection;
+    int64_t Status;
 };
 
 struct OUTPUT_ALLOC_MEMORY_IOCTL_CALL : OUTPUT_BASE_IOCTL_CALL {

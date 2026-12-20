@@ -37,6 +37,10 @@ class ZDriverEx : public ZDriver {
         return (int)mLastDrvError;
     }
 
+    virtual int64_t GetLastDrvStatus() const noexcept override {
+        return mLastDrvAPIError.QuadPart;
+    }
+
   private:
     bool mInitCalled, mInitOK, mIsOpenedDriver, mIsDriverLoaded, mIsVerifyDriver, mNeedLoadDriver;
     uint64_t mProcessID, mProvider;

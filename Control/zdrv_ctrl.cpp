@@ -116,6 +116,7 @@ bool ZDriverEx::ProtectVirtualMemory(uint64_t& address, size_t& size, uint64_t p
     address = output.BaseAddress;
     size = output.Size;
     oldProtection = output.OldProtection;
+    mLastDrvAPIError.QuadPart = output.Status;
     ZDRV_TRACE("ProtectVirtualMemory Success");
     VMP_END();
     return true;
