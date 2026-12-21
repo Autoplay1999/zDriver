@@ -151,6 +151,64 @@ int main() {
 
     printf(">>> Free verified\n");
 
+    // Invalid-input cases: the driver must reject them and stay alive.
+    // PID 4 (System) is refused.
+    drv->AttachProcess(4);
+    uint8_t tmp[16]{};
+    if (drv->ReadProcessMemory((uint64_t)tmp, tmp, sizeof(tmp))) {
+        printf(">>> ReadProcessMemory accepted PID 4!\n");
+        system("pause");
+        return 16;
+    }
+
+    drv->AttachProcess(pid);
+
+    // A zero-size request is refused.
+    if (drv->ReadProcessMemory((uint64_t)tmp, tmp, 0)) {
+        printf(">>> ReadProcessMemory accepted size 0!\n");
+        system("pause");
+        return 17;
+    }
+
+    // A kernel address as the user buffer is refused.
+    if (drv->ReadProcessMemory((uint64_t)tmp, (void*)0xFFFF800000000000ull, sizeof(tmp))) {
+        printf(">>> ReadProcessMemory accepted a kernel buffer!\n");
+        system("pause");
+        return 18;
+    }
+
+    // An oversized request (over the 16 MB cap) is refused.
+    if (drv->ReadProcessMemory((uint64_t)tmp, tmp, 0x2000000)) {
+        printf(">>> ReadProcessMemory accepted an oversized request!\n");
+        system("pause");
+        return 19;
+    }
+
+    // An invalid protection mask is refused.
+    uint64_t badAddr = (uint64_t)allocAddr, badSize = 0x1000, badOld = 0;
+    if (drv->ProtectVirtualMemory(badAddr, badSize, 0xDEAD, badOld)) {
+        printf(">>> ProtectVirtualMemory accepted a bogus protection!\n");
+        system("pause");
+        return 20;
+    }
+
+    // The driver still serves a valid request afterwards.
+    allocAddr = 0;
+    allocSize = 0x2000;
+    if (!drv->AllocVirtualMemory(allocAddr, allocSize, PAGE_READWRITE, MEM_COMMIT | MEM_RESERVE)) {
+        printf(">>> AllocVirtualMemory after invalid inputs failed!\n");
+        system("pause");
+        return 21;
+    }
+
+    if (!drv->FreeVirtualMemory(allocAddr, 0, MEM_RELEASE)) {
+        printf(">>> FreeVirtualMemory after invalid inputs failed!\n");
+        system("pause");
+        return 22;
+    }
+
+    printf(">>> Invalid inputs rejected, driver still alive\n");
+
     system("pause");
     return 0;
 }

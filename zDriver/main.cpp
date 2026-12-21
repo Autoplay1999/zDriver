@@ -212,7 +212,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         DEBUG("Size     : %p", size);
         DEBUG("Buffer   : %p", buffer);
 
-        if (!CheckProcessId(processId) || !CheckUserRange(buffer, size)) {
+        if (!CheckProcessId(processId) || !CheckUserRange(address, size) || !CheckUserRange(buffer, size)) {
             outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
             bytesIO = sizeof(OUTPUT_READWRITE_IOCTL_CALL);
             break;
@@ -262,7 +262,7 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         DEBUG("Size     : %p", size);
         DEBUG("Buffer   : %p", buffer);
 
-        if (!CheckProcessId(processId) || !CheckUserRange(buffer, size)) {
+        if (!CheckProcessId(processId) || !CheckUserRange(address, size) || !CheckUserRange(buffer, size)) {
             outUserBuffer->DrvError = ZDRV_ERROR::InvalidParameter;
             bytesIO = sizeof(OUTPUT_READWRITE_IOCTL_CALL);
             break;

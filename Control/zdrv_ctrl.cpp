@@ -260,6 +260,14 @@ bool ZDriverEx::_SendIoctl(uint32_t code, void* input, size_t inputSize, void* o
 
     mLastDrvAPIError.QuadPart = isb.Status;
     mLastDrvError = ((OUTPUT_BASE_IOCTL_CALL*)output)->DrvError;
+
+    // The IOCTL completed, but the driver may have rejected the request:
+    // report that as a failure so callers do not act on a refused operation.
+    if (mLastDrvError != ZDRV_ERROR::Success) {
+        ZDRV_TRACE("Driver rejected the request (drv error %d)", (int)mLastDrvError);
+        return false;
+    }
+
     VMP_END();
     return true;
 }
