@@ -36,24 +36,13 @@
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+  <ImportGroup Label="PropertySheets">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-  </ImportGroup>
-  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\build\props\Common.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <OutDir>$(SolutionDir)bin\</OutDir>
-    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IntDir>$(SolutionDir)bin\tmp\$(ProjectName)\$(Platform)\$(ConfigurationName)\</IntDir>
-    <OutDir>$(SolutionDir)bin\</OutDir>
-    <IncludePath>$(SolutionDir)external\phnt;$(SolutionDir)external\nirvana\include;$(SolutionDir)external\zlib;$(SolutionDir)external\vmp\include;$(SolutionDir)external\xorstr\include;$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)deps;$(LibraryPath)</LibraryPath>
+  <PropertyGroup>
+    <IncludePath>$(RepoRoot)external\phnt;$(RepoRoot)external\nirvana\include;$(RepoRoot)external\zlib;$(RepoRoot)external\vmp\include;$(RepoRoot)external\xorstr\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>

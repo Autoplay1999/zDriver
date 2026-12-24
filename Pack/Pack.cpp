@@ -14,14 +14,16 @@ int main(int argc, char** argv) {
     std::filesystem::path appPath = argv[0];
 
     if (argc < 2) {
-        std::cout << "Usage: " << appPath.filename().string() << " <path>" << std::endl;
+        std::cout << "Usage: " << appPath.filename().string() << " <input> [output] [symbol_name]" << std::endl;
         return 1;
     }
 
     std::filesystem::path inputPath = argv[1];
-    std::filesystem::path outputPath = inputPath.parent_path() / (inputPath.stem().string() + "_res.h");
-    auto fileName = inputPath.stem().string();
-    std::transform(fileName.begin(), fileName.end(), fileName.begin(), [](unsigned char c) { return std::toupper(c); });
+    std::filesystem::path outputPath = (argc >= 3 && argv[2][0] != '\0')
+                                           ? std::filesystem::path(argv[2])
+                                           : (inputPath.parent_path() / (inputPath.stem().string() + "_res.h"));
+    std::string fileName = (argc >= 4 && argv[3][0] != '\0') ? std::string(argv[3]) : inputPath.stem().string();
+    std::transform(fileName.begin(), fileName.end(), fileName.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
 
 #pragma region Read File
 
@@ -92,10 +94,15 @@ int main(int argc, char** argv) {
 #pragma endregion
 #pragma region Write File
 
+    if (outputPath.has_parent_path()) {
+        std::error_code ec;
+        std::filesystem::create_directories(outputPath.parent_path(), ec);
+    }
+
     std::ofstream fileOut(outputPath, std::ios::binary);
 
     if (!fileOut) {
-        std::cout << "Failed to create file: " << fileName + ".h" << std::endl;
+        std::cout << "Failed to create file: " << outputPath.string() << std::endl;
         return 2;
     }
 

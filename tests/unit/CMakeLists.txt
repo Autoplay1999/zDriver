@@ -11,5 +11,5 @@ target_include_directories(UnitTest PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../../external/zlib)
 
 target_link_libraries(UnitTest PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/zlib.lib
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../out/deps/zlib.lib
     bcrypt)
