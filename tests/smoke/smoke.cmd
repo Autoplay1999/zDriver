@@ -7,6 +7,9 @@ if "%BIN%"=="" set BIN=out\bin\x64\Release
 if not exist "%BIN%\Pack.exe" exit /b 1
 if not exist "%BIN%\Test.exe" exit /b 1
 if not exist "%BIN%\zDriver.sys" exit /b 1
+if not exist "%BIN%\zdrvctl_x64.lib" exit /b 1
+if not exist "%BIN%\include\zdrv\zdrv_ctl.hpp" exit /b 1
+if exist "%BIN%\zDriver" exit /b 1
 
 rem Pack with no args prints usage and exits 1.
 "%BIN%\Pack.exe" >nul 2>&1
