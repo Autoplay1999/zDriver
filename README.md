@@ -7,7 +7,7 @@ Windows x64 kernel-mode memory/process driver, user-mode static client library (
 ```text
 zDriver/
 ├── build/props/Common.props   # Shared MSBuild paths (OutDir, IntDir, IncludePath, LibraryPath)
-├── include/zdrv/              # Shared KM/UM protocol & public client API headers
+├── include/zdrv/              # Shared KM/UM protocol, public client API & first-party zd_* encoder/format headers
 ├── src/
 │   ├── driver/                # Kernel-mode driver (zDriver.sys)
 │   ├── client/                # User-mode static library (zdrvctl_x64*.lib)
@@ -19,7 +19,7 @@ zDriver/
 │   ├── integration/           # Live IOCTL integration script (VM)
 │   └── e2e/                   # End-to-end VM journey script
 ├── scripts/                   # Shared local/CI PowerShell build helpers
-├── external/                  # Submodules (phnt, KNSoft.*, zlib) & vendored/prebuilt deps (kdu, ldisasm, nirvana, vmp, xorstr)
+├── external/                  # Submodules (phnt, KNSoft.*, xorstr, zlib) & vendored/prebuilt deps (kdu, ldisasm, vmp)
 └── out/                       # (gitignored) Unified build output: bin/, obj/, generated/, deps/
 ```
 

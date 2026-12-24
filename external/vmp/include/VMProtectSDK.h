@@ -15,7 +15,7 @@
 #	define VMP_BEGIN_MUTATION(label)                              VMProtectBeginMutation(label)
 #	define VMP_BEGIN_ULTRA(label)                                 VMProtectBeginUltra(label)
 #	define VMP_BEGIN_VIRTUALIZATION_LOCK_BY_KEY(label)            VMProtectBeginVirtualizationLockByKey(label)
-#	define VMP_BEGIN_ULTRA_LOCK_BY_KEY(labe)                      VMProtectBeginUltraLockByKey(label)
+#	define VMP_BEGIN_ULTRA_LOCK_BY_KEY(label)                     VMProtectBeginUltraLockByKey(label)
 #	define VMP_END()                                              VMProtectEnd()
 
 #	define VMP_IS_PROTECTED()                                     VMProtectIsProtected()
