@@ -8,7 +8,7 @@
 #include <iomanip>
 #include <algorithm>
 
-#include <zd_encoder.hpp>
+#include <zdrv/zd_encoder.hpp>
 
 int main(int argc, char** argv) {
     std::filesystem::path appPath = argv[0];

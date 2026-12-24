@@ -12,7 +12,7 @@
 #include <string>
 #include <filesystem>
 
-#include <zd_format.hpp>
+#include <zdrv/zd_format.hpp>
 #include <VMProtectSDK.h>
 #include <xorstr.hpp>
 #pragma push_macro("Add2Ptr")
@@ -21,7 +21,7 @@
 #define Add2Ptr(P, I) ((PULONG)((PUCHAR)(P) + (I)))
 #include <Syscall.h>
 #pragma pop_macro("Add2Ptr")
-#include <zd_encoder.hpp>
+#include <zdrv/zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
 #define ZDRV_TRACE(fmt, ...) printf("[ZDriver.Client] " fmt "\n", __VA_ARGS__)

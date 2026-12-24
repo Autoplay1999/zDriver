@@ -2,8 +2,8 @@
 #include <string>
 #include <string_view>
 
-#include <zd_encoder.hpp>
-#include <zd_format.hpp>
+#include <zdrv/zd_encoder.hpp>
+#include <zdrv/zd_format.hpp>
 
 static int g_failures = 0;
 

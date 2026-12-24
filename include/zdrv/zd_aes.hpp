@@ -13,7 +13,7 @@
 #include "zd_exception.hpp"
 
 #ifndef NT_SUCCESS
-#   define NT_SUCCESS(Status) (((NTSTATUS)(Status)) >= 0)
+#define NT_SUCCESS(Status) (((NTSTATUS)(Status)) >= 0)
 #endif
 
 namespace zd {
@@ -25,7 +25,10 @@ struct algorithm_handle {
     algorithm_handle() = default;
     algorithm_handle(const algorithm_handle&) = delete;
     algorithm_handle& operator=(const algorithm_handle&) = delete;
-    ~algorithm_handle() { if (h) ::BCryptCloseAlgorithmProvider(h, 0); }
+    ~algorithm_handle() {
+        if (h)
+            ::BCryptCloseAlgorithmProvider(h, 0);
+    }
 };
 
 struct symmetric_key {
@@ -33,7 +36,10 @@ struct symmetric_key {
     symmetric_key() = default;
     symmetric_key(const symmetric_key&) = delete;
     symmetric_key& operator=(const symmetric_key&) = delete;
-    ~symmetric_key() { if (h) ::BCryptDestroyKey(h); }
+    ~symmetric_key() {
+        if (h)
+            ::BCryptDestroyKey(h);
+    }
 };
 
 inline void check(NTSTATUS status, const char* step) {
@@ -45,7 +51,7 @@ inline void check(NTSTATUS status, const char* step) {
 
 // AES-256-CBC with PKCS#7 padding.
 class aes256 {
-public:
+  public:
     explicit aes256(std::string_view key) {
         if (key.size() != 32)
             ZD_THROW("aes256: key must be 32 bytes, got {}", key.size());
@@ -68,11 +74,13 @@ public:
 
         ULONG outSize = 0;
         detail::check(::BCryptEncrypt(m_key.h, (PUCHAR)data.data(), static_cast<ULONG>(data.size()), nullptr,
-                                     iv.data(), m_blockLength, nullptr, 0, &outSize, BCRYPT_BLOCK_PADDING), "BCryptEncrypt(size)");
+                                      iv.data(), m_blockLength, nullptr, 0, &outSize, BCRYPT_BLOCK_PADDING),
+                      "BCryptEncrypt(size)");
 
         std::string out(outSize, '\0');
         detail::check(::BCryptEncrypt(m_key.h, (PUCHAR)data.data(), static_cast<ULONG>(data.size()), nullptr,
-                                     iv.data(), m_blockLength, (PUCHAR)out.data(), outSize, &outSize, BCRYPT_BLOCK_PADDING), "BCryptEncrypt");
+                                      iv.data(), m_blockLength, (PUCHAR)out.data(), outSize, &outSize, BCRYPT_BLOCK_PADDING),
+                      "BCryptEncrypt");
         out.resize(outSize);
         return out;
     }
@@ -85,16 +93,18 @@ public:
 
         ULONG outSize = 0;
         detail::check(::BCryptDecrypt(m_key.h, (PUCHAR)data.data(), static_cast<ULONG>(data.size()), nullptr,
-                                     iv.data(), m_blockLength, nullptr, 0, &outSize, BCRYPT_BLOCK_PADDING), "BCryptDecrypt(size)");
+                                      iv.data(), m_blockLength, nullptr, 0, &outSize, BCRYPT_BLOCK_PADDING),
+                      "BCryptDecrypt(size)");
 
         std::string out(outSize, '\0');
         detail::check(::BCryptDecrypt(m_key.h, (PUCHAR)data.data(), static_cast<ULONG>(data.size()), nullptr,
-                                     iv.data(), m_blockLength, (PUCHAR)out.data(), outSize, &outSize, BCRYPT_BLOCK_PADDING), "BCryptDecrypt");
+                                      iv.data(), m_blockLength, (PUCHAR)out.data(), outSize, &outSize, BCRYPT_BLOCK_PADDING),
+                      "BCryptDecrypt");
         out.resize(outSize);
         return out;
     }
 
-private:
+  private:
     detail::algorithm_handle m_alg;
     detail::symmetric_key m_key;
     ULONG m_blockLength{};

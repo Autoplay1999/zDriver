@@ -7,7 +7,7 @@
 namespace zd {
 
 class error : public std::runtime_error {
-public:
+  public:
     using std::runtime_error::runtime_error;
 };
 

@@ -15,7 +15,7 @@ namespace zd {
 
 // Compress (zlib, best) -> AES-256-CBC -> prepend 4-byte signature.
 class encoder {
-public:
+  public:
     using buffer = std::string;
     using bytes = std::span<const uint8_t>;
 
@@ -42,7 +42,7 @@ public:
         return std::make_shared<buffer>(decompress({reinterpret_cast<const uint8_t*>(decrypted.data()), decrypted.size()}));
     }
 
-private:
+  private:
     static constexpr size_t signature_size = 4;
     static constexpr size_t chunk_size = 64 * 1024;
 
