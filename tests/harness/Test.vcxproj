@@ -64,7 +64,6 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <LibraryPath>$(RepoRoot)external\kdu\lib\x64;$(LibraryPath)</LibraryPath>
     <IncludePath>$(RepoRoot)external\phnt;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -86,7 +85,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64_verbose.lib;kdu_verbose.lib;Taigei64_verbose.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -110,7 +109,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64.lib;kdu.lib;Taigei64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
@@ -134,7 +133,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64_verbose.lib;kdu_verbose.lib;Taigei64_verbose.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
@@ -158,7 +157,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;drv64.lib;kdu.lib;Taigei64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

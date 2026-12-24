@@ -6,10 +6,9 @@
 #else
 #include "zDriver_verbose_res.h"
 #endif
+#include <hamakaze.h>
 #pragma auto_inline(off)
 
-// KDU
-extern int KDUMain(LPTSTR CommandLine);
 bool SyscallInit() noexcept;
 
 //----------------------------------------------------------------//
@@ -363,10 +362,13 @@ bool ZDriverEx::LoadDriver() noexcept {
     std::string_view sig = "\x61\x09\x42\xA3";
     auto decData = zd::encoder::decode(drvMem, key, sig);
 
-    // '-prv {} -map {:X}'
-    std::wstring wsKDUMapCommand = zd::format(util::DecodeString("\xD3\x90\x8E\x8A\xE0\x85\x83\xE0\xD3\x93\x9F\x90\xE0\x85\xC6\xA8\x83"), mProvider, (uintptr_t)decData->data());
+#if defined(_ZDRV_VERBOSE) || defined(_DEBUG)
+    KDUSetLogCallback([](KDU_LOG_LEVEL level, const char* message) {
+        ZDRV_TRACE("[KDU:%d] %s", static_cast<int>(level), message);
+    });
+#endif
 
-    if (!KDUMain(wsKDUMapCommand.data())) {
+    if (!KDUMapDriverFromMemory(static_cast<ULONG>(mProvider), 1, decData->data(), decData->size(), nullptr, nullptr)) {
         ZDRV_TRACE("Failed to load driver");
         return false;
     }

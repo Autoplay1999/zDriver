@@ -13,3 +13,7 @@
 [submodule "external/xorstr"]
 	path = external/xorstr
 	url = https://github.com/JustasMasiulis/xorstr.git
+[submodule "external/kdu"]
+	path = external/kdu
+	url = https://github.com/Panya3/KDU.git
+	branch = embedded
