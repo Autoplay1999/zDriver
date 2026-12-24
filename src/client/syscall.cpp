@@ -36,13 +36,30 @@ bool TryReadStubSsn(const uint8_t* base, uint32_t imageSize, uint32_t rva, uint3
 
 uint32_t ResolveZwSsn(const uint8_t* base, uint32_t imageSize, const std::vector<ZwExport>& sortedZw, const char* targetName) noexcept {
     for (size_t i = 0; i < sortedZw.size(); ++i) {
-        if (std::strcmp(sortedZw[i].name, targetName) == 0) {
-            uint32_t stubSsn = kInvalidSsn;
-            if (TryReadStubSsn(base, imageSize, sortedZw[i].rva, stubSsn))
-                return stubSsn;
-            // Stub is hooked/patched: fall back to ascending RVA order of Zw* exports.
-            return static_cast<uint32_t>(i);
+        if (std::strcmp(sortedZw[i].name, targetName) != 0)
+            continue;
+
+        uint32_t stubSsn = kInvalidSsn;
+        if (TryReadStubSsn(base, imageSize, sortedZw[i].rva, stubSsn))
+            return stubSsn;
+
+        // Stub is hooked/patched: walk outward to the nearest clean Zw* neighbor
+        // in RVA order and derive the SSN from its stub (Halo's Gate).
+        for (size_t delta = 1; delta < sortedZw.size(); ++delta) {
+            if (i >= delta) {
+                uint32_t neighborSsn = kInvalidSsn;
+                if (TryReadStubSsn(base, imageSize, sortedZw[i - delta].rva, neighborSsn))
+                    return neighborSsn + static_cast<uint32_t>(delta);
+            }
+            if (i + delta < sortedZw.size()) {
+                uint32_t neighborSsn = kInvalidSsn;
+                if (TryReadStubSsn(base, imageSize, sortedZw[i + delta].rva, neighborSsn) && neighborSsn >= delta)
+                    return neighborSsn - static_cast<uint32_t>(delta);
+            }
         }
+
+        // Last resort if every stub is patched: use ascending RVA rank.
+        return static_cast<uint32_t>(i);
     }
     return kInvalidSsn;
 }
