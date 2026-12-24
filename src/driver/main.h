@@ -11,7 +11,6 @@
 #include <intrin.h>
 
 #include "Utils.h"
-#include <ldisasm.h>
 
 DRIVER_INITIALIZE DriverInitialize;
 extern "C" DRIVER_INITIALIZE DriverEntry;

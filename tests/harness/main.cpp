@@ -1,8 +1,7 @@
-#include <phnt_windows.h>
-#include <phnt.h>
-
 #include <windows.h>
 #include <tlhelp32.h>
+#include <crtdbg.h>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
