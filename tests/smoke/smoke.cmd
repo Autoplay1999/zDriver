@@ -8,9 +8,10 @@ set BIN=%ROOT%\bin
 if not exist "%BIN%\Pack.exe" exit /b 1
 if not exist "%BIN%\Test.exe" exit /b 1
 if not exist "%BIN%\zDriver.sys" exit /b 1
-if not exist "%BIN%\zDriver_res.h" exit /b 1
 if not exist "%ROOT%\lib\zdrvctl_x64.lib" exit /b 1
 if not exist "%ROOT%\include\zdrv\zdrv_ctl.hpp" exit /b 1
+if not exist "%ROOT%\include\zdrv\zDriver_res.h" exit /b 1
+if exist "%BIN%\zDriver_res.h" exit /b 1
 if exist "%BIN%\zDriver" exit /b 1
 
 rem Pack with no args prints usage and exits 1.

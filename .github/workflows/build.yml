@@ -73,7 +73,7 @@ jobs:
               Copy-Item $_.FullName "$stage\bin\" -Force
             }
           }
-          Copy-Item out\generated\zDriver_res.h "$stage\bin\zDriver_res.h" -Force
+          Copy-Item out\generated\zDriver_res.h "$stage\include\zdrv\zDriver_res.h" -Force
           Copy-Item include\zdrv\zdrv_ctl.hpp "$stage\include\zdrv\zdrv_ctl.hpp" -Force
 
       - name: Smoke tests
