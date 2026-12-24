@@ -6,7 +6,7 @@
 #include <cstring>
 #include <string>
 
-#include "../zDriver/zdrv_ctl.hpp"
+#include <zdrv/zdrv_ctl.hpp>
 
 DWORD GetProcessIdByName(const std::wstring& processName);
 

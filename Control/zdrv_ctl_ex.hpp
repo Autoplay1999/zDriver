@@ -1,6 +1,6 @@
 #pragma once
-#include <zdrv.hpp>
-#include <zdrv_ctl.hpp>
+#include <zdrv/zdrv.hpp>
+#include <zdrv/zdrv_ctl.hpp>
 
 class ZDriverEx : public ZDriver {
     bool OpenDriver() noexcept;

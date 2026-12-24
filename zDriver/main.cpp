@@ -1,5 +1,5 @@
 #include "main.h"
-#include "zdrv.hpp"
+#include <zdrv/zdrv.hpp>
 
 DRIVER_INITIALIZE DriverEntry;
 #pragma alloc_text(INIT, DriverEntry)

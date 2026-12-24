@@ -67,7 +67,9 @@
     <Import Project="..\build\props\Common.props" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup />
+  <PropertyGroup>
+    <IncludePath>$(RepoRoot)external\ldisasm\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <DebuggerFlavor>DbgengKernelDebugger</DebuggerFlavor>
     <EnableInf2cat>false</EnableInf2cat>
@@ -187,11 +189,10 @@
     <ClCompile Include="Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ldisasm.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="Utils.h" />
-    <ClInclude Include="zdrv.hpp" />
-    <ClInclude Include="zdrv_ctl.hpp" />
+    <ClInclude Include="$(RepoRoot)include\zdrv\zdrv.hpp" />
+    <ClInclude Include="$(RepoRoot)include\zdrv\zdrv_ctl.hpp" />
   </ItemGroup>
   <ItemGroup>
     <MASM Include="DispatchHook.asm" />

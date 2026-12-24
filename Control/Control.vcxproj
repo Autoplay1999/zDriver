@@ -64,7 +64,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <IncludePath>$(RepoRoot)external\KNSoft.NDK\Source\Include;$(RepoRoot)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(RepoRoot)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(RepoRoot)external\nirvana\include;$(RepoRoot)external\zlib;$(RepoRoot)external\vmp\include;$(RepoRoot)external\xorstr\include;$(RepoRoot)zDriver;$(IncludePath)</IncludePath>
+    <IncludePath>$(RepoRoot)external\KNSoft.NDK\Source\Include;$(RepoRoot)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(RepoRoot)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(RepoRoot)external\nirvana\include;$(RepoRoot)external\zlib;$(RepoRoot)external\vmp\include;$(RepoRoot)external\xorstr\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <TargetName>zdrvctl_x64_debug</TargetName>
