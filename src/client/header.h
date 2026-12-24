@@ -14,7 +14,16 @@
 
 #include <zdrv/zd_format.hpp>
 #include <VMProtectSDK.h>
+#define JM_XORSTR_DISABLE_AVX_INTRINSICS
 #include <xorstr.hpp>
+#ifndef XS
+#define _XSW(x) (PCWCH) XS(L##x)
+#define _XS8(x) (PCCH) XS(u8##x)
+#define XS(x) xorstr_(x)
+#define XSA(x) (PCCH) XS(x)
+#define XSW(x) _XSW(x)
+#define XS8(x) _XS8(x)
+#endif
 #pragma push_macro("Add2Ptr")
 #undef Add2Ptr
 // Syscall.h is C: MSVC C++ rejects its PVOID -> PULONG assignment.

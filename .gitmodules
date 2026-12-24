@@ -10,3 +10,6 @@
 [submodule "external/zlib"]
 	path = external/zlib
 	url = https://github.com/madler/zlib.git
+[submodule "external/xorstr"]
+	path = external/xorstr
+	url = https://github.com/JustasMasiulis/xorstr.git
