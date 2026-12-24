@@ -9,6 +9,9 @@ if not exist "%BIN%\Pack.exe" exit /b 1
 if not exist "%BIN%\Test.exe" exit /b 1
 if not exist "%BIN%\zDriver.sys" exit /b 1
 if not exist "%ROOT%\lib\zdrvctl_x64.lib" exit /b 1
+if not exist "%ROOT%\lib\Hamakaze.lib" exit /b 1
+if not exist "%ROOT%\lib\Tanikaze.lib" exit /b 1
+if not exist "%ROOT%\lib\Taigei.lib" exit /b 1
 if not exist "%ROOT%\include\zdrv\zdrv_ctl.hpp" exit /b 1
 if not exist "%ROOT%\include\zdrv\zDriver_res.h" exit /b 1
 if exist "%BIN%\zDriver_res.h" exit /b 1

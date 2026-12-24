@@ -73,6 +73,7 @@ jobs:
               Copy-Item $_.FullName "$stage\bin\" -Force
             }
           }
+          Copy-Item out\deps\*.lib "$stage\lib\" -Force
           Copy-Item out\generated\zDriver_res.h "$stage\include\zdrv\zDriver_res.h" -Force
           Copy-Item include\zdrv\zdrv_ctl.hpp "$stage\include\zdrv\zdrv_ctl.hpp" -Force
 
