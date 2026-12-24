@@ -2,7 +2,7 @@
 rem Smoke: the built binaries start and behave on bad input.
 setlocal
 set BIN=%~1
-if "%BIN%"=="" set BIN=bin
+if "%BIN%"=="" set BIN=out\bin\x64\Release
 
 if not exist "%BIN%\Pack.exe" exit /b 1
 if not exist "%BIN%\Test.exe" exit /b 1

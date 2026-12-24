@@ -4,7 +4,7 @@ rem Needs an elevated shell, test signing (or a signed driver), and a VM.
 rem bcdedit /set testsigning on  &  reboot  &  certutil -addstore TrustedPublisher zDriver.cer
 setlocal
 set BIN=%~1
-if "%BIN%"=="" set BIN=bin
+if "%BIN%"=="" set BIN=out\bin\x64\Release
 
 set SYS=%BIN%\zDriver.sys
 set SVC=AHandler
