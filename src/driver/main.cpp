@@ -77,6 +77,13 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
     if (inBaseBuffer->Filter != ZDRV_FILTER_CODE)
         return ACPIOriginalDispatch(device, irp);
 
+    if (KeGetCurrentIrql() > PASSIVE_LEVEL) {
+        irp->IoStatus.Status = STATUS_UNSUCCESSFUL;
+        irp->IoStatus.Information = 0;
+        IofCompleteRequest(irp, IO_NO_INCREMENT);
+        return STATUS_UNSUCCESSFUL;
+    }
+
     // METHOD_BUFFERED: input and output share SystemBuffer, so each case
     // copies the input fields to locals before zeroing the output struct.
     switch (inBaseBuffer->ControlCode) {
