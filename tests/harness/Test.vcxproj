@@ -82,7 +82,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -106,7 +106,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
@@ -130,7 +130,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
@@ -154,7 +154,7 @@
       <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
       <GenerateMapFile>true</GenerateMapFile>
       <MapExports>true</MapExports>
-      <AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>KNSoft.Syscall.lib;Hamakaze.lib;Tanikaze.lib;msdelta.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

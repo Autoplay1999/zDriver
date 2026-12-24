@@ -64,7 +64,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <IncludePath>$(RepoRoot)external\KNSoft.NDK\Source\Include;$(RepoRoot)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(RepoRoot)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(RepoRoot)external\kdu\Source\Hamakaze;$(RepoRoot)external\kdu\Source;$(RepoRoot)external\zlib;$(RepoRoot)external\vmp\include;$(RepoRoot)external\xorstr\include;$(IncludePath)</IncludePath>
+    <IncludePath>$(RepoRoot)external\KNSoft.NDK\Source\Include;$(RepoRoot)external\KNSoft.NDK\Source\Include\KNSoft\NDK\3rdParty\terminal\dep\Console;$(RepoRoot)external\KNSoft.Syscall\Source\KNSoft.Syscall;$(RepoRoot)external\kdu\Source\Hamakaze;$(RepoRoot)external\kdu\Source;$(RepoRoot)external\vmp\include;$(RepoRoot)external\xorstr\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <TargetName>zdrvctl_x64_debug</TargetName>
@@ -94,7 +94,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -116,7 +116,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_Verbose|x64'">
@@ -137,7 +137,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_VMProtect|x64'">
@@ -159,7 +159,7 @@
     <Link>
       <SubSystem>
       </SubSystem>
-      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;zlib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>KNSoft.Syscall.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

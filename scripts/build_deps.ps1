@@ -42,32 +42,13 @@ function Resolve-PlatformToolset([string]$Explicit) {
     return "v143"
 }
 
-$cmake = Resolve-Tool "cmake" @(
-    "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
-)
 $msbuild = Resolve-Tool "msbuild" @(
     "MSBuild\Current\Bin\amd64\MSBuild.exe",
     "MSBuild\Current\Bin\MSBuild.exe"
 )
 $toolset = Resolve-PlatformToolset $PlatformToolset
 
-# 1. Build static zlib into out/obj/deps/zlib
-$zlibSrc = Join-Path $RepoRoot "external\zlib"
-$zlibBuild = Join-Path $ObjDir "zlib"
-& $cmake -S $zlibSrc -B $zlibBuild -A $Platform -DZLIB_BUILD_SHARED=OFF -DZLIB_BUILD_STATIC=ON -DZLIB_BUILD_TESTING=OFF
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& $cmake --build $zlibBuild --config $Configuration
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-$zlibLib = Get-ChildItem -Path (Join-Path $zlibBuild $Configuration) -Filter "*.lib" |
-    Where-Object { $_.Name -in @("libzs.lib", "zlibstatic.lib", "zs.lib") } |
-    Select-Object -First 1
-if (-not $zlibLib) {
-    throw "Static zlib library not found in $(Join-Path $zlibBuild $Configuration)"
-}
-Copy-Item -Force $zlibLib.FullName (Join-Path $DepsDir "zlib.lib")
-
-# 2. Build KNSoft.Syscall against the local KNSoft.NDK submodule
+# 1. Build KNSoft.Syscall against the local KNSoft.NDK submodule
 $syscallProj = Join-Path $RepoRoot "external\KNSoft.Syscall\Source\KNSoft.Syscall\KNSoft.Syscall.vcxproj"
 $ndkTargets = "..\..\..\KNSoft.NDK\Source\KNSoft.NDK.targets"
 $origContent = Get-Content $syscallProj -Raw
@@ -94,7 +75,7 @@ if (-not $syscallLib) {
 }
 Copy-Item -Force $syscallLib.FullName (Join-Path $DepsDir "KNSoft.Syscall.lib")
 
-# 3. Build KDU embedded static libraries (Bin2C -> kdu_db_data -> Tanikaze + Hamakaze)
+# 2. Build KDU embedded static libraries (Bin2C -> kdu_db_data -> Tanikaze + Hamakaze)
 $kduRoot = Join-Path $RepoRoot "external\kdu"
 $bin2cProj = Join-Path $kduRoot "Source\Utils\Bin2C\Bin2C.vcxproj"
 & $msbuild $bin2cProj /m /p:Configuration=$Configuration /p:Platform=$Platform /p:PlatformToolset=$toolset /v:minimal
