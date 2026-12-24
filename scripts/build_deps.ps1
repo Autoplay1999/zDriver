@@ -1,0 +1,85 @@
+param(
+    [string]$Configuration = "Release",
+    [string]$Platform = "x64",
+    [string]$PlatformToolset = ""
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$DepsDir = Join-Path $RepoRoot "out\deps"
+$ObjDir = Join-Path $RepoRoot "out\obj\deps"
+New-Item -ItemType Directory -Force -Path $DepsDir, $ObjDir | Out-Null
+
+function Resolve-Tool([string]$Name, [string[]]$SubPaths) {
+    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $vsPath = & $vswhere -latest -products * -property installationPath
+        foreach ($sub in $SubPaths) {
+            $candidate = Join-Path $vsPath $sub
+            if (Test-Path $candidate) { return $candidate }
+        }
+    }
+    throw "Required tool '$Name' not found in PATH or Visual Studio installation."
+}
+
+function Resolve-PlatformToolset([string]$Explicit) {
+    if ($Explicit) { return $Explicit }
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $vsPath = & $vswhere -latest -products * -property installationPath
+        $msvcRoot = Join-Path $vsPath "VC\Tools\MSVC"
+        if (Test-Path $msvcRoot) {
+            $ver = Get-ChildItem $msvcRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1
+            if ($ver) {
+                if ($ver.Name -like "14.5*") { return "v145" }
+                if ($ver.Name -like "14.4*" -or $ver.Name -like "14.3*") { return "v143" }
+                if ($ver.Name -like "14.2*") { return "v142" }
+            }
+        }
+    }
+    return "v143"
+}
+
+$msbuild = Resolve-Tool "msbuild" @(
+    "MSBuild\Current\Bin\amd64\MSBuild.exe",
+    "MSBuild\Current\Bin\MSBuild.exe"
+)
+$toolset = Resolve-PlatformToolset $PlatformToolset
+
+# 1. Build KDU embedded static libraries (Bin2C -> kdu_db_data -> Tanikaze + Hamakaze)
+$kduRoot = Join-Path $RepoRoot "external\kdu"
+$bin2cProj = Join-Path $kduRoot "Source\Utils\Bin2C\Bin2C.vcxproj"
+& $msbuild $bin2cProj /m /p:Configuration=$Configuration /p:Platform=$Platform /p:PlatformToolset=$toolset /v:minimal
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$bin2cExe = Join-Path $kduRoot "Source\Utils\Bin2C\output\$Platform\$Configuration\Bin2C.exe"
+if (-not (Test-Path $bin2cExe)) {
+    throw "Bin2C.exe not found at $bin2cExe"
+}
+& $bin2cExe `
+    -i (Join-Path $kduRoot "Source\Tanikaze\data\kdu.db") `
+    -oh (Join-Path $kduRoot "Source\Tanikaze\kdu_db_data.h") `
+    -oc (Join-Path $kduRoot "Source\Tanikaze\kdu_db_data.c") `
+    -a "g_KduDbData" `
+    -s "g_KduDbSize"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$kduSln = Join-Path $kduRoot "Source\KDU.sln"
+& $msbuild $kduSln /m /t:Build /p:Configuration=$Configuration /p:Platform=$Platform /p:PlatformToolset=$toolset /p:RunCodeAnalysis=false /v:minimal
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+foreach ($libInfo in @(
+    @{ Name = "Hamakaze.lib"; Path = "Source\Hamakaze\output\$Platform\$Configuration\Hamakaze.lib" },
+    @{ Name = "Tanikaze.lib"; Path = "Source\Tanikaze\output\$Platform\$Configuration\Tanikaze.lib" },
+    @{ Name = "Taigei.lib";   Path = "Source\Taigei\output\$Platform\$Configuration\Taigei.lib" }
+)) {
+    $srcLib = Join-Path $kduRoot $libInfo.Path
+    if (-not (Test-Path $srcLib)) {
+        throw "$($libInfo.Name) not found at $srcLib"
+    }
+    Copy-Item -Force $srcLib (Join-Path $DepsDir $libInfo.Name)
+}
+
+Write-Host "Built deps -> $DepsDir"

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="ZDriverCommonPaths">
+    <RepoRoot Condition="'$(RepoRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))\</RepoRoot>
+    <OutRootDir>$(RepoRoot)out\</OutRootDir>
+    <OutDir>$(OutRootDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(OutRootDir)obj\$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <GeneratedDir>$(OutRootDir)generated\</GeneratedDir>
+    <DepsDir>$(OutRootDir)deps\</DepsDir>
+    <IncludePath>$(RepoRoot)include;$(GeneratedDir);$(IncludePath)</IncludePath>
+    <LibraryPath>$(DepsDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+</Project>

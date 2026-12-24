@@ -259,3 +259,9 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+# CI-built static libs & unified build output
+deps/
+out/
+
+# Downloaded CI artifacts
+_artifact/

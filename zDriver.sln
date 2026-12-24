@@ -3,16 +3,16 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36119.2
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zDriver", "zDriver\zDriver.vcxproj", "{6BD9445A-BDBE-4540-BA3F-1F2B3D59687F}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zDriver", "src\driver\zDriver.vcxproj", "{6BD9445A-BDBE-4540-BA3F-1F2B3D59687F}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Test", "Test\Test.vcxproj", "{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Test", "tests\harness\Test.vcxproj", "{C0CDE4BC-F4B3-4FA5-AB4B-C9A4552F10F1}"
 	ProjectSection(ProjectDependencies) = postProject
 		{4152A621-5790-42CE-9068-BB0E8D703DF0} = {4152A621-5790-42CE-9068-BB0E8D703DF0}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Control", "Control\Control.vcxproj", "{4152A621-5790-42CE-9068-BB0E8D703DF0}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Control", "src\client\Control.vcxproj", "{4152A621-5790-42CE-9068-BB0E8D703DF0}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Pack", "Pack\Pack.vcxproj", "{2A115337-17BE-48FF-9209-D3EC121302AF}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Pack", "src\tools\pack\Pack.vcxproj", "{2A115337-17BE-48FF-9209-D3EC121302AF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
