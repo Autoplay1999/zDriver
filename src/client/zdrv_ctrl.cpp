@@ -15,6 +15,26 @@ bool SyscallInit() noexcept;
 // IOCTL
 //----------------------------------------------------------------//
 
+uint32_t ZDriverEx::GetDriverVersion() noexcept {
+    assert(mInitCalled && mInitOK);
+    VMP_BEGIN_MUTATION("c3k9P1xQ7mW2vR8nB5tY4hJ6fL0dS9aG2eK8uN3wZ1qX5pM7rV4bC6yT0iO9lH2F");
+    OUTPUT_VERSION_IOCTL_CALL output{};
+    INPUT_BASE_IOCTL_CALL input{};
+
+    if (!SendIoctl(ZDRV_IOCTL_GET_VERSION, input, output)) {
+        ZDRV_TRACE("Failed to Get Driver Version");
+        return 0;
+    }
+
+    ZDRV_TRACE("GetDriverVersion Success (%u.%u.%u)", ZDRV_VERSION_MAJOR(output.Version), ZDRV_VERSION_MINOR(output.Version), ZDRV_VERSION_PATCH(output.Version));
+    VMP_END();
+    return output.Version;
+}
+
+uint32_t ZDriverEx::GetClientVersion() const noexcept {
+    return ZDRV_DRIVER_VERSION;
+}
+
 uintptr_t ZDriverEx::GetProcessPEB() noexcept {
     assert(mInitCalled && mInitOK && mProcessID);
     VMP_BEGIN_MUTATION("UQomHTOMG14iYuv91yId88nSla3jvKCneDa7ccZXgSxB95aU6wjrSYzENc3s4qTN");

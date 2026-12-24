@@ -114,6 +114,21 @@ NTSTATUS CustomDispatch(PDEVICE_OBJECT device, PIRP irp) {
         TRACE_END();
         break;
     }
+    case ZDRV_IOCTL_GET_VERSION: {
+        TRACE_BEGIN("ZDRV_IOCTL_GET_VERSION");
+
+        if (!CheckIoCtlBuffers(inBufLength, outBufLength, sizeof(INPUT_BASE_IOCTL_CALL), sizeof(OUTPUT_VERSION_IOCTL_CALL))) {
+            status = STATUS_BUFFER_TOO_SMALL;
+            break;
+        }
+
+        auto outUserBuffer = (OUTPUT_VERSION_IOCTL_CALL*)irp->AssociatedIrp.SystemBuffer;
+        *outUserBuffer = {};
+        outUserBuffer->Version = ZDRV_DRIVER_VERSION;
+        bytesIO = sizeof(OUTPUT_VERSION_IOCTL_CALL);
+        TRACE_END();
+        break;
+    }
     case ZDRV_IOCTL_GET_PROCESS_PEB: {
         TRACE_BEGIN("ZDRV_IOCTL_GET_PROCESS_PEB");
 
@@ -654,7 +669,7 @@ NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STR
             return STATUS_REVISION_MISMATCH;
         }
 
-        ACPIOriginalDispatch = ACPIDriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL];
+        PDRIVER_DISPATCH currentDispatch = ACPIDriverObject->MajorFunction[IRP_MJ_DEVICE_CONTROL];
         uintptr_t DispatchHookAddr = (uintptr_t)DispatchHook;
         // uintptr_t TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8D\x45\x4F\x4C\x89\x00\x24\x28\x48\x89\x00\x24\x20", "xxxxxx?xxxx?xx"); // 48 8D 45 4F 4C 89 ?? 24 28 48 89 ?? 24 20
         auto TraceMessageHookInst = FindPatternInKernelSection(".TEXT", (uintptr_t)ACPIDriverObject->DriverStart, (BYTE*)"\x48\x8B\x05\x00\x00\x00\x00\xFF\x15\x00\x00\x00\x00\x41\xB9\x05\x00\x00\x00", "xxx????xx????xxxxxx"); // 48 8B 05 ?? ?? ?? ?? FF 15 ?? ?? ?? ?? 41 B9 05 00 00 00
@@ -679,6 +694,13 @@ NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STR
         // until the WPP pointer points at it), then the WPP pointer, then the
         // dispatch table. Every check happens before the first write.
         if (TraceMessageHookInst) {
+            if (currentDispatch == (PDRIVER_DISPATCH)TraceMessageHookInst) {
+                TRACE("ACPI IRP_MJ_DEVICE_CONTROL is already hooked at %p; refusing to re-hook.", (void*)TraceMessageHookInst);
+                ObfDereferenceObject(ACPIDriverObject);
+                TRACE_END();
+                return STATUS_OBJECT_NAME_COLLISION;
+            }
+
             uintptr_t pfnWppTraceMessagePtr = (uintptr_t)ResolveRelativeAddress((PVOID)TraceMessageHookInst, 3, 7);
             uintptr_t acpiStart = (uintptr_t)ACPIDriverObject->DriverStart;
             uintptr_t acpiEnd = acpiStart + ACPIDriverObject->DriverSize;
@@ -691,6 +713,8 @@ NTSTATUS DriverEntry(_In_ struct _DRIVER_OBJECT* DriverObject, _In_ PUNICODE_STR
                 TRACE("WPP TraceMessage pointer rejected: slot %p holds %p", (void*)pfnWppTraceMessagePtr, (void*)originalWppTraceMessage);
             } else {
                 TRACE("pfnWppTraceMessagePtr: %p -> %p", pfnWppTraceMessagePtr, originalWppTraceMessage);
+                ACPIOriginalDispatch = currentDispatch;
+                KeMemoryBarrier();
                 *(uintptr_t*)(DispatchHookAddr + kDispatchHookImmOffset) = (uintptr_t)CustomDispatch;
                 KeMemoryBarrier();
                 *(uintptr_t*)pfnWppTraceMessagePtr = DispatchHookAddr;

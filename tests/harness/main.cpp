@@ -19,6 +19,15 @@ int main() {
         return 1;
     }
 
+    uint32_t drvVer = drv->GetDriverVersion();
+    uint32_t cliVer = drv->GetClientVersion();
+    printf(">>> Version: driver=%u.%u.%u client=%u.%u.%u\n", ZDRV_VERSION_MAJOR(drvVer), ZDRV_VERSION_MINOR(drvVer), ZDRV_VERSION_PATCH(drvVer), ZDRV_VERSION_MAJOR(cliVer), ZDRV_VERSION_MINOR(cliVer), ZDRV_VERSION_PATCH(cliVer));
+    if (drvVer != cliVer) {
+        printf(">>> Driver/client version mismatch!\n");
+        system("pause");
+        return 1;
+    }
+
     DWORD pid{};
     while (!(pid = GetProcessIdByName(L"Notepad.exe")))
         Sleep(1000);

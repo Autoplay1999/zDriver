@@ -19,6 +19,8 @@ class ZDriverEx : public ZDriver {
 
   public:
     virtual bool Initialize() noexcept override;
+    virtual uint32_t GetDriverVersion() noexcept override;
+    virtual uint32_t GetClientVersion() const noexcept override;
     virtual void AttachProcess(uint64_t processId) noexcept;
     virtual void SetProvider(uint64_t provider) noexcept;
 

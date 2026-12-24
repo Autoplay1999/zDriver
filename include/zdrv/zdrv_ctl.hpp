@@ -7,6 +7,13 @@
 #include <cstdint>
 #include <memory>
 
+#ifndef ZDRV_MAKE_VERSION
+#define ZDRV_MAKE_VERSION(major, minor, patch) (((static_cast<uint32_t>(major) & 0xFFFFu) << 16) | ((static_cast<uint32_t>(minor) & 0xFFu) << 8) | (static_cast<uint32_t>(patch) & 0xFFu))
+#define ZDRV_VERSION_MAJOR(ver) (((ver) >> 16) & 0xFFFFu)
+#define ZDRV_VERSION_MINOR(ver) (((ver) >> 8) & 0xFFu)
+#define ZDRV_VERSION_PATCH(ver) ((ver) & 0xFFu)
+#endif
+
 class ZDriver {
     ZDriver(const ZDriver&) = delete;
     ZDriver& operator=(const ZDriver&) = delete;
@@ -21,6 +28,8 @@ class ZDriver {
 
   public:
     virtual bool Initialize() noexcept = 0;
+    virtual uint32_t GetDriverVersion() noexcept = 0;
+    virtual uint32_t GetClientVersion() const noexcept = 0;
     virtual void AttachProcess(uint64_t processId) noexcept = 0;
     virtual void SetProvider(uint64_t provider) noexcept = 0;
 
