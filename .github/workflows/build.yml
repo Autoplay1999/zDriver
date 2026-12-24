@@ -63,18 +63,27 @@ jobs:
       - name: Stage artifact
         shell: pwsh
         run: |
-          Remove-Item -Recurse -Force out\bin\x64\Release\zDriver -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path out\bin\x64\Release\include\zdrv | Out-Null
-          Copy-Item include\zdrv\zdrv_ctl.hpp out\bin\x64\Release\include\zdrv\zdrv_ctl.hpp -Force
+          $stage = "out\artifact"
+          Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$stage\bin", "$stage\lib", "$stage\include\zdrv" | Out-Null
+          Get-ChildItem -Path out\bin\x64\Release -File | ForEach-Object {
+            if ($_.Extension -eq ".lib") {
+              Copy-Item $_.FullName "$stage\lib\" -Force
+            } else {
+              Copy-Item $_.FullName "$stage\bin\" -Force
+            }
+          }
+          Copy-Item out\generated\zDriver_res.h "$stage\bin\zDriver_res.h" -Force
+          Copy-Item include\zdrv\zdrv_ctl.hpp "$stage\include\zdrv\zdrv_ctl.hpp" -Force
 
       - name: Smoke tests
         shell: cmd
-        run: tests\smoke\smoke.cmd out\bin\x64\Release
+        run: tests\smoke\smoke.cmd out\artifact
 
       - uses: actions/upload-artifact@v4
         with:
           name: bin
-          path: out/bin/x64/Release/
+          path: out/artifact/
 
   # Driver load tests need a VM with test signing enabled; hosted runners
   # cannot load a kernel driver. Wire these to a self-hosted VM runner.
@@ -87,17 +96,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: bin
-          path: out/bin/x64/Release/
+          path: out/artifact/
 
       - name: Product smoke
         shell: cmd
-        run: tests\smoke\product_smoke.cmd out\bin\x64\Release
+        run: tests\smoke\product_smoke.cmd out\artifact\bin
 
       - name: Integration
         shell: cmd
-        run: tests\integration\integration.cmd out\bin\x64\Release
+        run: tests\integration\integration.cmd out\artifact\bin
 
       - name: E2E
         shell: cmd
-        run: tests\e2e\e2e.cmd out\bin\x64\Release
+        run: tests\e2e\e2e.cmd out\artifact\bin
 
