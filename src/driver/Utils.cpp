@@ -54,6 +54,13 @@ uintptr_t FindPatternInKernelSection(PCCH sectionName, uintptr_t modulePtr, BYTE
 
 PIMAGE_SECTION_HEADER FindKernelSection(PCCH sectionName, uintptr_t imageBase) {
     auto out_section = (PIMAGE_SECTION_HEADER) nullptr;
+    if (!sectionName || !imageBase)
+        return out_section;
+
+    size_t nameLen = strlen(sectionName);
+    if (nameLen == 0 || nameLen > IMAGE_SIZEOF_SHORT_NAME)
+        return out_section;
+
     auto hdr = RtlImageNtHeader((void*)imageBase);
 
     if (!hdr)
@@ -62,7 +69,8 @@ PIMAGE_SECTION_HEADER FindKernelSection(PCCH sectionName, uintptr_t imageBase) {
     auto firstSection = IMAGE_FIRST_SECTION(hdr);
 
     for (auto section = firstSection; section < firstSection + hdr->FileHeader.NumberOfSections; section++) {
-        if (_stricmp(sectionName, (PCCH)section->Name) == 0) {
+        // section->Name is a fixed 8-byte array and is not guaranteed to be null-terminated.
+        if (_strnicmp(sectionName, (PCCH)section->Name, IMAGE_SIZEOF_SHORT_NAME) == 0) {
             out_section = section;
             break;
         }
@@ -278,7 +286,15 @@ BOOLEAN bDataCompare(const BYTE* pData, const BYTE* bMask, PCCH szMask) {
 }
 
 uintptr_t FindPattern(uintptr_t dwAddress, uintptr_t dwLen, BYTE* bMask, PCCH szMask) {
-    for (uintptr_t i = 0; i < dwLen; i++)
+    if (!dwAddress || !bMask || !szMask)
+        return 0;
+
+    size_t maskLen = strlen(szMask);
+    if (maskLen == 0 || dwLen < maskLen)
+        return 0;
+
+    uintptr_t limit = dwLen - maskLen;
+    for (uintptr_t i = 0; i <= limit; i++)
         if (bDataCompare((BYTE*)(dwAddress + i), bMask, szMask))
             return (uintptr_t)(dwAddress + i);
 
