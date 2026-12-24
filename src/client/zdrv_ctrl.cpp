@@ -236,7 +236,7 @@ bool ZDriverEx::_SendIoctl(uint32_t code, void* input, size_t inputSize, void* o
     NTSTATUS status;
     IO_STATUS_BLOCK isb{};
 
-    status = /*::ZwDeviceIoControlFile*/ ScDeviceIoControlFile(
+    status = zNtDeviceIoControlFile(
         mDriverHandle, NULL, NULL, NULL,
         &isb, IOCTL_DISK_UPDATE_PROPERTIES,
         input, (ULONG)inputSize,
@@ -292,8 +292,8 @@ bool ZDriverEx::CloseDriver() noexcept {
     assert(mIsOpenedDriver);
     VMP_BEGIN_MUTATION("TxT8mYjOGMPQ9GbIqSaVZYcJG2WQuQJLhluocZryF24IqtCTmuSmTMBFadWlpRDq");
 
-    if (!NT_SUCCESS(::NtClose(mDriverHandle))) {
-        ZDRV_TRACE("Failed to open driver");
+    if (!NT_SUCCESS(zNtClose(mDriverHandle))) {
+        ZDRV_TRACE("Failed to close driver");
         return false;
     }
 
@@ -469,17 +469,9 @@ ZDriverEx::ZDriverEx() : mInitCalled(), mInitOK(), mIsOpenedDriver(), mIsDriverL
 
 static bool SyscallInit() noexcept {
     VMP_BEGIN_VIRTUALIZATION(__FUNCDNAME__);
-    auto hr = Syscall_Init();
 
-    if (FAILED(hr)) {
-        ZDRV_TRACE("Failed to initialize syscall (%08X)", hr);
-        return false;
-    }
-
-    auto status = Syscall_GetData(&ScDeviceIoControlFile);
-
-    if (NT_ERROR(status)) {
-        ZDRV_TRACE("Failed to get syscall (%08X)", status);
+    if (!zdrv::syscall::Init()) {
+        ZDRV_TRACE("Failed to initialize syscalls");
         return false;
     }
 

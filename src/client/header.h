@@ -24,12 +24,7 @@
 #define XSW(x) _XSW(x)
 #define XS8(x) _XS8(x)
 #endif
-#pragma push_macro("Add2Ptr")
-#undef Add2Ptr
-// Syscall.h is C: MSVC C++ rejects its PVOID -> PULONG assignment.
-#define Add2Ptr(P, I) ((PULONG)((PUCHAR)(P) + (I)))
-#include <Syscall.h>
-#pragma pop_macro("Add2Ptr")
+#include "syscall.hpp"
 #include <zdrv/zd_encoder.hpp>
 
 #if defined(_ZDRV_VERBOSE) || defined(_DEBUG)

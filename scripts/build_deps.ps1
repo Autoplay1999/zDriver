@@ -48,34 +48,7 @@ $msbuild = Resolve-Tool "msbuild" @(
 )
 $toolset = Resolve-PlatformToolset $PlatformToolset
 
-# 1. Build KNSoft.Syscall against the local KNSoft.NDK submodule
-$syscallProj = Join-Path $RepoRoot "external\KNSoft.Syscall\Source\KNSoft.Syscall\KNSoft.Syscall.vcxproj"
-$ndkTargets = "..\..\..\KNSoft.NDK\Source\KNSoft.NDK.targets"
-$origContent = Get-Content $syscallProj -Raw
-try {
-    $patched = $origContent -replace [regex]::Escape('..\packages\KNSoft.NDK.1.2.51-beta\build\KNSoft.NDK.targets'), $ndkTargets
-    if ($patched -ne $origContent) {
-        Set-Content -Path $syscallProj -Value $patched -NoNewline
-    }
-    & $msbuild $syscallProj /m /p:Configuration=$Configuration /p:Platform=$Platform /p:IntDir="$ObjDir\KNSoft.Syscall\$Platform\$Configuration\" /p:OutDir="$ObjDir\KNSoft.Syscall\bin\$Platform\$Configuration\"
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
-finally {
-    if ((Get-Content $syscallProj -Raw) -ne $origContent) {
-        Set-Content -Path $syscallProj -Value $origContent -NoNewline
-    }
-}
-
-$syscallLib = Get-ChildItem -Recurse -Path (Join-Path $ObjDir "KNSoft.Syscall") -Filter "KNSoft.Syscall.lib" | Select-Object -First 1
-if (-not $syscallLib) {
-    $syscallLib = Get-ChildItem -Recurse -Path (Join-Path $RepoRoot "external\KNSoft.Syscall\Source") -Filter "KNSoft.Syscall.lib" | Select-Object -First 1
-}
-if (-not $syscallLib) {
-    throw "KNSoft.Syscall.lib not found after build."
-}
-Copy-Item -Force $syscallLib.FullName (Join-Path $DepsDir "KNSoft.Syscall.lib")
-
-# 2. Build KDU embedded static libraries (Bin2C -> kdu_db_data -> Tanikaze + Hamakaze)
+# 1. Build KDU embedded static libraries (Bin2C -> kdu_db_data -> Tanikaze + Hamakaze)
 $kduRoot = Join-Path $RepoRoot "external\kdu"
 $bin2cProj = Join-Path $kduRoot "Source\Utils\Bin2C\Bin2C.vcxproj"
 & $msbuild $bin2cProj /m /p:Configuration=$Configuration /p:Platform=$Platform /p:PlatformToolset=$toolset /v:minimal

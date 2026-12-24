@@ -28,7 +28,7 @@ static bool HVCI_KMCI_ENABLED(bool& enabled) noexcept {
 
     ciPolicy.Length = sizeof(ciPolicy);
     ciPolicy.CodeIntegrityOptions = 0;
-    if (!NT_SUCCESS(NtQuerySystemInformation(
+    if (!NT_SUCCESS(zNtQuerySystemInformation(
             SystemCodeIntegrityInformation,
             &ciPolicy,
             sizeof(ciPolicy),
@@ -150,7 +150,7 @@ static bool OpenFile(HANDLE& hFile, std::wstring_view wsFilePath, bool createIfN
 
     hFile = INVALID_HANDLE_VALUE;
 
-    if (!NT_SUCCESS(status = ::NtCreateFile(
+    if (!NT_SUCCESS(status = zNtCreateFile(
                         &hFile,
                         GENERIC_READ | GENERIC_WRITE | SYNCHRONIZE,
                         &objAttr,

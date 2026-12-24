@@ -1,9 +1,6 @@
 [submodule "external/KNSoft.NDK"]
 	path = external/KNSoft.NDK
 	url = https://github.com/KNSoft/KNSoft.NDK.git
-[submodule "external/KNSoft.Syscall"]
-	path = external/KNSoft.Syscall
-	url = https://github.com/KNSoft/KNSoft.Syscall.git
 [submodule "external/xorstr"]
 	path = external/xorstr
 	url = https://github.com/JustasMasiulis/xorstr.git
