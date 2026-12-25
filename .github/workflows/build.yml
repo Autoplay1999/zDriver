@@ -25,6 +25,18 @@ jobs:
 
   build:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            artifact: bin
+            driver_cl: ""
+            client_cl: ""
+          - name: verbose
+            artifact: bin-verbose
+            driver_cl: /D__VERBOSE
+            client_cl: /D_ZDRV_VERBOSE
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +51,8 @@ jobs:
       # Control embeds the driver image, so the driver is built and packed
       # into out\generated\zDriver_res.h before Control and Test build.
       - name: Build driver
+        env:
+          CL: ${{ matrix.driver_cl }}
         run: msbuild zDriver.sln /t:zDriver /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false /p:EnableInfVerif=false
 
       - name: Build Pack
@@ -49,6 +63,8 @@ jobs:
         run: .\scripts\pack_driver.ps1 -Configuration Release -Platform x64
 
       - name: Build Control and Test
+        env:
+          CL: ${{ matrix.client_cl }}
         run: msbuild zDriver.sln /t:Test /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
 
       - name: Build unit tests
@@ -85,7 +101,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bin
+          name: ${{ matrix.artifact }}
           path: out/artifact/
 
   # Driver load tests need a VM with test signing enabled; hosted runners
