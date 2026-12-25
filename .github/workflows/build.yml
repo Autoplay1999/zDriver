@@ -104,6 +104,42 @@ jobs:
           name: ${{ matrix.artifact }}
           path: out/artifact/
 
+  # Experimental probe: test whether the hosted windows-2022 runner allows KDU
+  # driver mapping using the verbose build (prints ZDRV_TRACE + KDU logs).
+  kdu-probe:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bin-verbose
+          path: out/artifact/
+
+      - name: Check runner environment
+        shell: pwsh
+        run: |
+          Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
+          Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" | Select-Object ProductName, CurrentBuild, UBR | Format-List
+          $hvci = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity" -ErrorAction SilentlyContinue).Enabled
+          $vdb = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Config" -ErrorAction SilentlyContinue).VulnerableDriverBlocklistEnable
+          Write-Host "HVCI Enabled (registry): $hvci"
+          Write-Host "VulnerableDriverBlocklistEnable: $vdb"
+          $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+          Write-Host "IsAdmin: $isAdmin"
+
+      - name: Run verbose Test.exe (KDU probe)
+        shell: cmd
+        run: |
+          start "" notepad.exe
+          timeout /t 2 /nobreak >nul
+          out\artifact\bin\Test.exe < nul
+          set RC=%ERRORLEVEL%
+          taskkill /IM notepad.exe /F >nul 2>&1
+          echo Test.exe exit code: %RC%
+          exit /b %RC%
+
   # Driver load tests need a VM with test signing enabled; hosted runners
   # cannot load a kernel driver. Wire these to a self-hosted VM runner.
   integration:
