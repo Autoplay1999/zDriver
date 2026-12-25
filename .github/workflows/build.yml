@@ -137,12 +137,33 @@ jobs:
     needs: [build, check-runner]
     runs-on: ${{ fromJSON(needs.check-runner.outputs.runner) }}
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v8
-        with:
-          name: bin
-          path: out/artifact/
+
+      - name: Download bin artifact
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out\artifact | Out-Null
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept        = "application/vnd.github+json"
+          }
+          $arts = (Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:RUN_ID/artifacts").artifacts
+          $binArt = $arts | Where-Object { $_.name -eq "bin" } | Select-Object -First 1
+          if (-not $binArt) { throw "Artifact 'bin' not found for run $env:RUN_ID" }
+          $zip = "out\bin_artifact.zip"
+          curl.exe -fsSL --max-time 60 -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" $binArt.archive_download_url -o $zip
+          if ($LASTEXITCODE -ne 0) { throw "curl download failed ($LASTEXITCODE)" }
+          Expand-Archive -Path $zip -DestinationPath out\artifact -Force
+          Remove-Item $zip -Force
+          Get-ChildItem -Recurse out\artifact -File | Select-Object FullName, Length
 
       - name: Product smoke
         shell: cmd
