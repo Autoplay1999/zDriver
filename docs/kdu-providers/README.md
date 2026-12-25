@@ -16,3 +16,5 @@ Measured compatibility results for KDU providers using [`src/tools/kdu_sweep/Kdu
 ```
 
 Raw test CSVs and logs are kept outside Git under `out\provider_sweep\`.
+
+`<path-to-test-data>` must contain each referenced CSV and a `runs.json` array with fields `mode`, `title`, `report`, `csv`, `api`, `environment` (key/value map), and optional `notes`.
