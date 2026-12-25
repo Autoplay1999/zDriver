@@ -65,7 +65,7 @@ jobs:
         run: |
           $stage = "out\artifact"
           Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path "$stage\bin", "$stage\lib", "$stage\include\zdrv" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$stage\bin", "$stage\lib", "$stage\include\zdrv", "$stage\include\kdu\Shared" | Out-Null
           Get-ChildItem -Path out\bin\x64\Release -File | ForEach-Object {
             if ($_.Extension -eq ".lib") {
               Copy-Item $_.FullName "$stage\lib\" -Force
@@ -76,6 +76,8 @@ jobs:
           Copy-Item out\deps\*.lib "$stage\lib\" -Force
           Copy-Item out\generated\zDriver_res.h "$stage\include\zdrv\zDriver_res.h" -Force
           Copy-Item include\zdrv\zdrv_ctl.hpp "$stage\include\zdrv\zdrv_ctl.hpp" -Force
+          Copy-Item external\kdu\Source\Hamakaze\hamakaze.h "$stage\include\kdu\hamakaze.h" -Force
+          Copy-Item external\kdu\Source\Shared\kdulog.h "$stage\include\kdu\Shared\kdulog.h" -Force
 
       - name: Smoke tests
         shell: cmd

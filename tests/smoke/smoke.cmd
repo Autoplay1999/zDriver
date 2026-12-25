@@ -14,6 +14,8 @@ if not exist "%ROOT%\lib\Tanikaze.lib" exit /b 1
 if not exist "%ROOT%\lib\Taigei.lib" exit /b 1
 if not exist "%ROOT%\include\zdrv\zdrv_ctl.hpp" exit /b 1
 if not exist "%ROOT%\include\zdrv\zDriver_res.h" exit /b 1
+if not exist "%ROOT%\include\kdu\hamakaze.h" exit /b 1
+if not exist "%ROOT%\include\kdu\Shared\kdulog.h" exit /b 1
 if exist "%BIN%\zDriver_res.h" exit /b 1
 if exist "%BIN%\zDriver" exit /b 1
 
