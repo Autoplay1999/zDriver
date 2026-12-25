@@ -19,7 +19,7 @@ zDriver/
 │   ├── integration/           # Live IOCTL integration script (VM)
 │   └── e2e/                   # End-to-end VM journey script
 ├── scripts/                   # Shared local/CI PowerShell build helpers
-├── external/                  # Submodules (KNSoft.NDK, kdu, xorstr) & vendored dep (vmp)
+├── external/                  # Submodules (KNSoft.NDK, kdu, xorstr)
 └── out/                       # (gitignored) Unified build output: bin/, obj/, generated/, deps/
 ```
 

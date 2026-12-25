@@ -13,7 +13,6 @@
 #include <filesystem>
 
 #include <zdrv/zd_format.hpp>
-#include <VMProtectSDK.h>
 #define JM_XORSTR_DISABLE_AVX_INTRINSICS
 #include <xorstr.hpp>
 #ifndef XS

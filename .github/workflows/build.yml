@@ -5,7 +5,7 @@ jobs:
   lint:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - name: clang-format
@@ -25,12 +25,24 @@ jobs:
 
   build:
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            artifact: bin
+            driver_cl: ""
+            client_cl: ""
+          - name: verbose
+            artifact: bin-verbose
+            driver_cl: /D__VERBOSE
+            client_cl: /D_ZDRV_VERBOSE
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: true
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
 
       - name: Build dependencies
         shell: pwsh
@@ -39,6 +51,8 @@ jobs:
       # Control embeds the driver image, so the driver is built and packed
       # into out\generated\zDriver_res.h before Control and Test build.
       - name: Build driver
+        env:
+          CL: ${{ matrix.driver_cl }}
         run: msbuild zDriver.sln /t:zDriver /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false /p:EnableInfVerif=false
 
       - name: Build Pack
@@ -49,6 +63,8 @@ jobs:
         run: .\scripts\pack_driver.ps1 -Configuration Release -Platform x64
 
       - name: Build Control and Test
+        env:
+          CL: ${{ matrix.client_cl }}
         run: msbuild zDriver.sln /t:Test /m /p:Configuration=Release /p:Platform=x64 /p:SpectreMitigation=false
 
       - name: Build unit tests
@@ -60,37 +76,83 @@ jobs:
       - name: Unit tests
         run: out\obj\unit\Release\UnitTest.exe
 
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          $stage = "out\artifact"
+          Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path "$stage\bin", "$stage\lib", "$stage\include\zdrv", "$stage\include\kdu\Shared" | Out-Null
+          Get-ChildItem -Path out\bin\x64\Release -File | ForEach-Object {
+            if ($_.Extension -eq ".lib") {
+              Copy-Item $_.FullName "$stage\lib\" -Force
+            } else {
+              Copy-Item $_.FullName "$stage\bin\" -Force
+            }
+          }
+          Copy-Item out\deps\*.lib "$stage\lib\" -Force
+          Copy-Item out\generated\zDriver_res.h "$stage\include\zdrv\zDriver_res.h" -Force
+          Copy-Item include\zdrv\zdrv_ctl.hpp "$stage\include\zdrv\zdrv_ctl.hpp" -Force
+          Copy-Item external\kdu\Source\Hamakaze\hamakaze.h "$stage\include\kdu\hamakaze.h" -Force
+          Copy-Item external\kdu\Source\Shared\kdulog.h "$stage\include\kdu\Shared\kdulog.h" -Force
+
       - name: Smoke tests
         shell: cmd
-        run: tests\smoke\smoke.cmd out\bin\x64\Release
+        run: tests\smoke\smoke.cmd out\artifact
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: bin
-          path: out/bin/x64/Release/
+          name: ${{ matrix.artifact }}
+          path: out/artifact/
 
-  # Driver load tests need a VM with test signing enabled; hosted runners
-  # cannot load a kernel driver. Wire these to a self-hosted VM runner.
-  integration:
-    needs: build
-    if: ${{ vars.DRIVER_RUNNER == 'true' }}
-    runs-on: [self-hosted, windows, x64, driver-vm]
+  check-runner:
+    runs-on: ubuntu-latest
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - id: pick
+        env:
+          RUNNER_CHECK_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
+          DRIVER_RUNNER: ${{ vars.DRIVER_RUNNER }}
+        shell: bash
+        run: |
+          online=0
+          if [ "$DRIVER_RUNNER" = "true" ] && [ -n "$RUNNER_CHECK_TOKEN" ]; then
+            online=$(curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer $RUNNER_CHECK_TOKEN" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runners" \
+              | jq '[.runners[] | select(.status=="online" and (.labels | map(.name | ascii_downcase) | index("driver-vm")))] | length' || echo 0)
+          fi
+          if [ "${online:-0}" -gt 0 ]; then
+            echo "Using self-hosted driver-vm runner ($online online)."
+            echo 'runner=["self-hosted","windows","x64","driver-vm"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "No online self-hosted driver-vm runner; falling back to hosted windows-2022."
+            echo 'runner=["windows-2022"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  # Single integration job: uses self-hosted driver-vm when online, otherwise
+  # falls back to GitHub-hosted windows-2022 running the exact same steps.
+  integration:
+    needs: [build, check-runner]
+    runs-on: ${{ fromJSON(needs.check-runner.outputs.runner) }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
         with:
           name: bin
-          path: out/bin/x64/Release/
+          path: out/artifact/
 
       - name: Product smoke
         shell: cmd
-        run: tests\smoke\product_smoke.cmd out\bin\x64\Release
+        run: tests\smoke\product_smoke.cmd out\artifact\bin
 
       - name: Integration
         shell: cmd
-        run: tests\integration\integration.cmd out\bin\x64\Release
+        run: tests\integration\integration.cmd out\artifact\bin
 
       - name: E2E
         shell: cmd
-        run: tests\e2e\e2e.cmd out\bin\x64\Release
+        run: tests\e2e\e2e.cmd out\artifact\bin
 

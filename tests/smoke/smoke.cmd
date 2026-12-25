@@ -1,12 +1,23 @@
 @echo off
-rem Smoke: the built binaries start and behave on bad input.
+rem Smoke: the staged artifact layout is intact and built binaries behave on bad input.
 setlocal
-set BIN=%~1
-if "%BIN%"=="" set BIN=out\bin\x64\Release
+set ROOT=%~1
+if "%ROOT%"=="" set ROOT=out\artifact
+set BIN=%ROOT%\bin
 
 if not exist "%BIN%\Pack.exe" exit /b 1
 if not exist "%BIN%\Test.exe" exit /b 1
 if not exist "%BIN%\zDriver.sys" exit /b 1
+if not exist "%ROOT%\lib\zdrvctl_x64.lib" exit /b 1
+if not exist "%ROOT%\lib\Hamakaze.lib" exit /b 1
+if not exist "%ROOT%\lib\Tanikaze.lib" exit /b 1
+if not exist "%ROOT%\lib\Taigei.lib" exit /b 1
+if not exist "%ROOT%\include\zdrv\zdrv_ctl.hpp" exit /b 1
+if not exist "%ROOT%\include\zdrv\zDriver_res.h" exit /b 1
+if not exist "%ROOT%\include\kdu\hamakaze.h" exit /b 1
+if not exist "%ROOT%\include\kdu\Shared\kdulog.h" exit /b 1
+if exist "%BIN%\zDriver_res.h" exit /b 1
+if exist "%BIN%\zDriver" exit /b 1
 
 rem Pack with no args prints usage and exits 1.
 "%BIN%\Pack.exe" >nul 2>&1

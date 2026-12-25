@@ -52,7 +52,6 @@ static time_t GetBootTime() noexcept {
 }
 
 static bool GetTempDir(std::wstring& tempDir) noexcept {
-    VMP_BEGIN_MUTATION("QtZ87vhoDajqfGsYP9rPlT5HPos7ur0ZPIzSSDVWZsn0y6Ujk28bNEFG7c3obkLi");
 
     NTSTATUS status;
     UNICODE_STRING variableName;
@@ -92,13 +91,11 @@ static bool GetTempDir(std::wstring& tempDir) noexcept {
         return false;
     }
 
-    VMP_END();
     return true;
 }
 
 static bool DoesFileExist(std::wstring_view wsFilePath, FILE_NETWORK_OPEN_INFORMATION* pFileInfo = nullptr) noexcept {
     assert(!wsFilePath.empty());
-    VMP_BEGIN_MUTATION("cDvVLho4lISdPiMZ6N9YjDMsDGnhjGXCEgGzg6FBBllDHRmERnkcQJEK0l4N5rAQ");
 
     NTSTATUS status;
     OBJECT_ATTRIBUTES objAttributes;
@@ -126,13 +123,11 @@ static bool DoesFileExist(std::wstring_view wsFilePath, FILE_NETWORK_OPEN_INFORM
         *pFileInfo = fileInfo;
 
     ::RtlFreeUnicodeString(&usFileName);
-    VMP_END();
     return true;
 }
 
 static bool OpenFile(HANDLE& hFile, std::wstring_view wsFilePath, bool createIfNotExist) noexcept {
     assert(!wsFilePath.empty());
-    VMP_BEGIN_MUTATION("k9HSeq2RQ0fzP9R7uiWRvYKSms4JZfhIp39ZL4itzAExzBF5S7YMTXCjzOonDfHs");
     NTSTATUS status;
     OBJECT_ATTRIBUTES objAttr;
     UNICODE_STRING usFileName;
@@ -168,13 +163,11 @@ static bool OpenFile(HANDLE& hFile, std::wstring_view wsFilePath, bool createIfN
     }
 
     ::RtlFreeUnicodeString(&usFileName);
-    VMP_END();
     return NT_SUCCESS(status);
 }
 
 static bool ReadFileToBuffer(std::wstring_view wsFilePath, std::string& buffer) noexcept {
     assert(!wsFilePath.empty());
-    VMP_BEGIN_MUTATION("xlsodsu3ttIykaWiXDjO58GK1SxxKB0EfFja0WvcKCmBOu7jPWp70F1CGvw7sx5p");
 
     NTSTATUS status;
     HANDLE hFile;
@@ -196,13 +189,11 @@ static bool ReadFileToBuffer(std::wstring_view wsFilePath, std::string& buffer) 
     }
 
     ::NtClose(hFile);
-    VMP_END();
     return true;
 }
 
 static bool WriteFileFromBuffer(std::wstring_view wsFilePath, const std::string& buffer) noexcept {
     assert(!wsFilePath.empty());
-    VMP_BEGIN_MUTATION("8GqhqyRgDBGyiJY5C0PxLXyshOZiSbTfq8foxfLbbxdtFdvziWU4C6Byd0S441lp");
 
     NTSTATUS status;
     HANDLE hFile;
@@ -228,7 +219,6 @@ static bool WriteFileFromBuffer(std::wstring_view wsFilePath, const std::string&
     }
 
     ::NtClose(hFile);
-    VMP_END();
     return true;
 }
 } // namespace util
