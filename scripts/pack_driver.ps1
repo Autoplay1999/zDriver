@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Debug", "Release", "Release_Verbose", "Release_VMProtect")]
+    [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
     [string]$Platform = "x64"
 )
@@ -20,19 +20,12 @@ if (-not (Test-Path $packExe)) {
     throw "Pack.exe not found under $OutBin"
 }
 
-$isVerbose = $Configuration -in @("Debug", "Release_Verbose")
-$driverCfg = if ($Configuration -eq "Debug") { "Release_Verbose" } else { $Configuration }
-$driverName = if ($isVerbose) { "zDriver_verbose.sys" } else { "zDriver.sys" }
-$driverPath = Join-Path $OutBin "$driverCfg\$driverName"
+$driverPath = Join-Path $OutBin "Release\zDriver.sys"
 if (-not (Test-Path $driverPath)) {
     throw "Driver binary not found: $driverPath"
 }
 
-$outHeader = if ($isVerbose) {
-    Join-Path $GenDir "zDriver_verbose_res.h"
-} else {
-    Join-Path $GenDir "zDriver_res.h"
-}
+$outHeader = Join-Path $GenDir "zDriver_res.h"
 
 & $packExe $driverPath $outHeader "ZDRIVER"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
