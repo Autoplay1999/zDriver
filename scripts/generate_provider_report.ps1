@@ -15,6 +15,19 @@ if (-not (Test-Path $runsFile)) {
 }
 
 $runs = Get-Content $runsFile -Raw -Encoding UTF8 | ConvertFrom-Json
+
+# Build a non-hardcoded ProviderId -> Provider name lookup from all run CSVs.
+$knownNames = @{}
+foreach ($run in $runs) {
+    $csvPath = Join-Path $DataDir $run.csv
+    if (-not (Test-Path $csvPath)) { continue }
+    Import-Csv $csvPath | ForEach-Object {
+        if ($_.Provider -and -not $knownNames.ContainsKey([int]$_.ProviderId)) {
+            $knownNames[[int]$_.ProviderId] = $_.Provider
+        }
+    }
+}
+
 $indexSummaries = @()
 
 foreach ($run in $runs) {
@@ -86,7 +99,11 @@ foreach ($run in $runs) {
     [void]$sb.AppendLine("| ID | Provider | Status | Stage / Reason | Seconds | ExitCode |")
     [void]$sb.AppendLine("|---:|---|---|---|---:|---|")
     foreach ($r in $rows) {
-        $prov = if ($r.Provider) { ($r.Provider -replace '\|', '\|') } else { "*(unknown)*" }
+        $resolvedName = $r.Provider
+        if (-not $resolvedName -and $knownNames.ContainsKey([int]$r.ProviderId)) {
+            $resolvedName = $knownNames[[int]$r.ProviderId]
+        }
+        $prov = if ($resolvedName) { ($resolvedName -replace '\|', '\|') } else { "*(unknown)*" }
         $stage = if ($r.Stage) { ($r.Stage -replace '\|', '\|') } else { "-" }
         $sec = if ($r.Seconds) { $r.Seconds } else { "-" }
         $ec = if ($null -ne $r.ExitCode -and $r.ExitCode -ne "") { $r.ExitCode } else { "-" }
