@@ -104,23 +104,6 @@ jobs:
           name: ${{ matrix.artifact }}
           path: out/artifact/
 
-      - name: Build KduSweep
-        if: matrix.name == 'release'
-        shell: pwsh
-        run: |
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
-          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvars64.bat"
-          if (-not (Test-Path $vcvars)) { throw "vcvars64.bat not found: $vcvars" }
-          New-Item -ItemType Directory -Force out\kdu_sweep, out\obj | Out-Null
-          cmd /c "call `"$vcvars`" >nul && cl /nologo /O2 /MT /std:c++20 /I external\kdu\Source\Hamakaze /I external\kdu\Source src\tools\kdu_sweep\KduSweep.cpp /Fe:out\kdu_sweep\KduSweep.exe /Fo:out\obj\KduSweep.obj /link /LIBPATH:out\deps Hamakaze.lib Taigei.lib Tanikaze.lib ntdll.lib advapi32.lib user32.lib shell32.lib version.lib"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - uses: actions/upload-artifact@v7
-        if: matrix.name == 'release'
-        with:
-          name: kdu-sweep
-          path: out/kdu_sweep/KduSweep.exe
-
   check-runner:
     runs-on: ubuntu-latest
     outputs:
