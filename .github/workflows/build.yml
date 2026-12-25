@@ -125,7 +125,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runner: ${{ steps.pick.outputs.runner }}
-      mode: ${{ steps.pick.outputs.mode }}
     steps:
       - id: pick
         env:
@@ -144,72 +143,33 @@ jobs:
           if [ "${online:-0}" -gt 0 ]; then
             echo "Using self-hosted driver-vm runner ($online online)."
             echo 'runner=["self-hosted","windows","x64","driver-vm"]' >> "$GITHUB_OUTPUT"
-            echo 'mode=self-hosted' >> "$GITHUB_OUTPUT"
           else
             echo "No online self-hosted driver-vm runner; falling back to hosted windows-2022."
             echo 'runner=["windows-2022"]' >> "$GITHUB_OUTPUT"
-            echo 'mode=hosted' >> "$GITHUB_OUTPUT"
           fi
 
   # Single integration job: uses self-hosted driver-vm when online, otherwise
-  # falls back to GitHub-hosted windows-2022 with KDU + verbose Test.exe.
+  # falls back to GitHub-hosted windows-2022 running the exact same steps.
   integration:
     needs: [build, check-runner]
     runs-on: ${{ fromJSON(needs.check-runner.outputs.runner) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-        if: needs.check-runner.outputs.mode == 'self-hosted'
-
       - uses: actions/download-artifact@v8
-        if: needs.check-runner.outputs.mode == 'self-hosted'
         with:
           name: bin
           path: out/artifact/
 
       - name: Product smoke
-        if: needs.check-runner.outputs.mode == 'self-hosted'
         shell: cmd
         run: tests\smoke\product_smoke.cmd out\artifact\bin
 
       - name: Integration
-        if: needs.check-runner.outputs.mode == 'self-hosted'
         shell: cmd
         run: tests\integration\integration.cmd out\artifact\bin
 
       - name: E2E
-        if: needs.check-runner.outputs.mode == 'self-hosted'
         shell: cmd
         run: tests\e2e\e2e.cmd out\artifact\bin
-
-      - uses: actions/download-artifact@v8
-        if: needs.check-runner.outputs.mode == 'hosted'
-        with:
-          name: bin-verbose
-          path: out/artifact/
-
-      - name: Check runner environment
-        if: needs.check-runner.outputs.mode == 'hosted'
-        shell: pwsh
-        run: |
-          Write-Host "OS: $([System.Environment]::OSVersion.VersionString)"
-          Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" | Select-Object ProductName, CurrentBuild, UBR | Format-List
-          $hvci = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity" -ErrorAction SilentlyContinue).Enabled
-          $vdb = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Config" -ErrorAction SilentlyContinue).VulnerableDriverBlocklistEnable
-          Write-Host "HVCI Enabled (registry): $hvci"
-          Write-Host "VulnerableDriverBlocklistEnable: $vdb"
-          $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-          Write-Host "IsAdmin: $isAdmin"
-
-      - name: Run verbose Test.exe (KDU)
-        if: needs.check-runner.outputs.mode == 'hosted'
-        shell: cmd
-        run: |
-          start "" notepad.exe
-          timeout /t 2 /nobreak >nul
-          out\artifact\bin\Test.exe < nul
-          set RC=%ERRORLEVEL%
-          taskkill /IM notepad.exe /F >nul 2>&1
-          echo Test.exe exit code: %RC%
-          exit /b %RC%
 
