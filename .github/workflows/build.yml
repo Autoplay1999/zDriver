@@ -5,7 +5,7 @@ jobs:
   lint:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 2
       - name: clang-format
@@ -38,11 +38,11 @@ jobs:
             driver_cl: /D__VERBOSE
             client_cl: /D_ZDRV_VERBOSE
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: true
 
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
 
       - name: Build dependencies
         shell: pwsh
@@ -99,7 +99,7 @@ jobs:
         shell: cmd
         run: tests\smoke\smoke.cmd out\artifact
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.artifact }}
           path: out/artifact/
@@ -115,7 +115,7 @@ jobs:
           cmd /c "call `"$vcvars`" >nul && cl /nologo /O2 /MT /std:c++20 /I external\kdu\Source\Hamakaze /I external\kdu\Source src\tools\kdu_sweep\KduSweep.cpp /Fe:out\kdu_sweep\KduSweep.exe /Fo:out\obj\KduSweep.obj /link /LIBPATH:out\deps Hamakaze.lib Taigei.lib Tanikaze.lib ntdll.lib advapi32.lib user32.lib shell32.lib version.lib"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: matrix.name == 'release'
         with:
           name: kdu-sweep
@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 5
     continue-on-error: true
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: bin-verbose
           path: out/artifact/
@@ -157,15 +157,43 @@ jobs:
           echo Test.exe exit code: %RC%
           exit /b %RC%
 
+  check-runner:
+    if: ${{ vars.DRIVER_RUNNER == 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      online: ${{ steps.check.outputs.online }}
+    steps:
+      - id: check
+        env:
+          RUNNER_CHECK_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
+        shell: bash
+        run: |
+          if [ -z "$RUNNER_CHECK_TOKEN" ]; then
+            echo "RUNNER_CHECK_TOKEN secret is not set; skipping integration."
+            echo "online=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          online=$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $RUNNER_CHECK_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runners" \
+            | jq '[.runners[] | select(.status=="online" and (.labels | map(.name | ascii_downcase) | index("driver-vm")))] | length')
+          echo "Online driver-vm runners: $online"
+          if [ "${online:-0}" -gt 0 ]; then
+            echo "online=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "online=false" >> "$GITHUB_OUTPUT"
+          fi
+
   # Driver load tests need a VM with test signing enabled; hosted runners
   # cannot load a kernel driver. Wire these to a self-hosted VM runner.
   integration:
-    needs: build
-    if: ${{ vars.DRIVER_RUNNER == 'true' }}
+    needs: [build, check-runner]
+    if: ${{ vars.DRIVER_RUNNER == 'true' && needs.check-runner.outputs.online == 'true' }}
     runs-on: [self-hosted, windows, x64, driver-vm]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
         with:
           name: bin
           path: out/artifact/
