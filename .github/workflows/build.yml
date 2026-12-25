@@ -99,7 +99,7 @@ jobs:
         shell: cmd
         run: tests\smoke\smoke.cmd out\artifact
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
           path: out/artifact/
@@ -115,7 +115,7 @@ jobs:
           cmd /c "call `"$vcvars`" >nul && cl /nologo /O2 /MT /std:c++20 /I external\kdu\Source\Hamakaze /I external\kdu\Source src\tools\kdu_sweep\KduSweep.cpp /Fe:out\kdu_sweep\KduSweep.exe /Fo:out\obj\KduSweep.obj /link /LIBPATH:out\deps Hamakaze.lib Taigei.lib Tanikaze.lib ntdll.lib advapi32.lib user32.lib shell32.lib version.lib"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: matrix.name == 'release'
         with:
           name: kdu-sweep
@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 5
     continue-on-error: true
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: bin-verbose
           path: out/artifact/
@@ -193,7 +193,7 @@ jobs:
     runs-on: [self-hosted, windows, x64, driver-vm]
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: bin
           path: out/artifact/
